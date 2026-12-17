@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>圣诞贺卡商业版 · 卡密与贺卡管理后台</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            min-height: 100vh;
+            background: radial-gradient(ellipse at 50% 0%, #14253e 0%, #0a1426 55%, #050a14 100%);
+            color: #f4ece0;
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            padding: 24px 16px 60px;
+        }
+        .wrap { max-width: 1080px; margin: 0 auto; }
+        .topbar {
+            display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+            gap: 12px; margin-bottom: 24px; padding-bottom: 16px;
+            border-bottom: 1px solid rgba(232, 207, 160, 0.2);
+        }
+        .topbar h1 {
+            font-size: 22px; color: #ebd09c; letter-spacing: 0.06em;
+        }
+        .topbar-actions { display: flex; gap: 10px; align-items: center; }
+        .btn {
+            background: linear-gradient(135deg, #ecd3a1, #c69a52);
+            color: #1c1408; border: none; border-radius: 999px;
+            padding: 8px 18px; font-size: 13px; font-weight: 700; cursor: pointer;
+            transition: transform 0.15s ease, opacity 0.15s ease;
+        }
+        .btn:hover { transform: translateY(-1px); }
+        .btn-ghost {
+            background: rgba(14, 23, 40, 0.65); color: #f3e0b8;
+            border: 1px solid rgba(232, 207, 160, 0.3); border-radius: 999px;
+            padding: 7px 14px; font-size: 12px; cursor: pointer; text-decoration: none;
+        }
+        .btn-ghost:hover { background: rgba(232, 207, 160, 0.16); }
+        .btn-danger {
+            background: rgba(166, 43, 59, 0.25); color: #ffb3be;
+            border: 1px solid rgba(220, 80, 100, 0.45); border-radius: 8px;
+            padding: 4px 10px; font-size: 11px; cursor: pointer;
+        }
+        .card {
+            background: rgba(12, 20, 36, 0.72);
+            border: 1px solid rgba(232, 207, 160, 0.2);
+            border-radius: 16px; padding: 20px; margin-bottom: 20px;
+            backdrop-filter: blur(12px);
+        }
+        .card h2 { font-size: 16px; color: #ebd09c; margin-bottom: 14px; }
+        .stats {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 12px; margin-bottom: 20px;
+        }
+        .stat-box {
+            background: rgba(12, 20, 36, 0.72); border: 1px solid rgba(232, 207, 160, 0.2);
+            border-radius: 14px; padding: 16px;
+        }
+        .stat-label { font-size: 12px; color: rgba(242, 234, 218, 0.65); margin-bottom: 6px; }
+        .stat-num { font-size: 28px; font-weight: 700; color: #f3dcac; }
+        .form-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px; align-items: end;
+        }
+        label { display: block; font-size: 12px; color: rgba(242, 234, 218, 0.75); margin-bottom: 5px; }
+        input, select, textarea {
+            width: 100%; padding: 8px 11px; border-radius: 10px;
+            border: 1px solid rgba(232, 207, 160, 0.24);
+            background: rgba(255, 255, 255, 0.06); color: #faf3e4; font-size: 13px; outline: none;
+        }
+        select option { background: #10192b; color: #faf3e4; }
+        input:focus, select:focus { border-color: #e6c78c; }
+        .login-box { max-width: 400px; margin: 90px auto; text-align: center; }
+        .login-box p { font-size: 13px; color: rgba(242, 234, 218, 0.7); margin: 10px 0 18px; }
+        .generated-box {
+            margin-top: 14px; display: none;
+            background: rgba(6, 11, 22, 0.75); border: 1px dashed rgba(232, 207, 160, 0.4);
+            border-radius: 12px; padding: 12px;
+        }
+        .generated-box.show { display: block; }
+        .generated-box textarea {
+            height: 110px; font-family: 'SF Mono', Menlo, Consolas, monospace; font-size: 12px;
+            margin: 8px 0; resize: vertical;
+        }
+        table { width: 100%; border-collapse: collapse; font-size: 12px; }
+        th, td {
+            text-align: left; padding: 10px 8px;
+            border-bottom: 1px solid rgba(232, 207, 160, 0.12);
+        }
+        th { color: rgba(235, 208, 156, 0.85); font-weight: 600; }
+        .table-wrap { overflow-x: auto; }
+        .mono { font-family: 'SF Mono', Menlo, Consolas, monospace; }
+        .badge {
+            display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600;
+        }
+        .badge-pro { background: rgba(232, 207, 160, 0.2); color: #f6dfad; border: 1px solid rgba(232, 207, 160, 0.45); }
+        .badge-basic { background: rgba(124, 194, 245, 0.16); color: #a9d8fc; border: 1px solid rgba(124, 194, 245, 0.38); }
+        .badge-off { background: rgba(180, 60, 75, 0.22); color: #ffb3be; }
+        .badge-ok { background: rgba(70, 168, 120, 0.2); color: #9ce6be; }
+        .link { color: #ebd09c; text-decoration: none; }
+        .link:hover { text-decoration: underline; }
+        .toast {
+            position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+            background: rgba(14, 22, 38, 0.94); border: 1px solid rgba(232, 207, 160, 0.45);
+            color: #f3e0b8; padding: 8px 18px; border-radius: 999px; font-size: 12px;
+            display: none; z-index: 100;
+        }
+        .toast.show { display: block; }
+    </style>
+</head>
+<body>
+    <div class="toast" id="toast"></div>
+
+    <div class="wrap" id="login-view">
+        <div class="card login-box">
+            <h2>🎄 贺卡管理后台登录</h2>
+            <p>输入服务器 `.env` 中配置的 `ADMIN_TOKEN` 管理卡密与已生成贺卡</p>
+            <form id="login-form">
+                <input type="password" id="token-input" placeholder="请输入管理员密码（ADMIN_TOKEN）" required>
+                <div style="margin-top: 14px;">
+                    <button type="submit" class="btn" style="width: 100%;">进入管理后台</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="wrap" id="app-view" style="display: none;">
+        <div class="topbar">
+            <h1>🎄 圣诞贺卡商业版 · 管理后台</h1>
+            <div class="topbar-actions">
+                <a href="/" target="_blank" class="btn-ghost">✨ 打开贺卡首页</a>
+                <button class="btn-ghost" id="btn-refresh">🔄 刷新数据</button>
+                <button class="btn-ghost" id="btn-logout">退出</button>
+            </div>
+        </div>
+
+        <div class="stats">
+            <div class="stat-box"><div class="stat-label">累计卡密总数</div><div class="stat-num" id="st-codes">0</div></div>
+            <div class="stat-box"><div class="stat-label">已核销卡密</div><div class="stat-num" id="st-used">0</div></div>
+            <div class="stat-box"><div class="stat-label">已生成私密贺卡</div><div class="stat-num" id="st-cards">0</div></div>
+            <div class="stat-box"><div class="stat-label">贺卡累计打开次数</div><div class="stat-num" id="st-views">0</div></div>
+        </div>
+
+        <div class="card">
+            <h2>🎟️ 批量生成制作码（尊享合照版 · 仅保留 1 个月）— 可直接复制到闲鱼 / 淘宝 / 小红书自动发货</h2>
+            <form id="gen-form" class="form-grid">
+                <div>
+                    <label>生成数量（1~100）</label>
+                    <input type="number" id="gen-count" value="10" min="1" max="100">
+                </div>
+                <div>
+                    <label>单码可用次数</label>
+                    <input type="number" id="gen-uses" value="1" min="1" max="50">
+                </div>
+                <div>
+                    <label>贺卡保留天数（默认 1 个月）</label>
+                    <input type="number" id="gen-days" value="30" min="1" max="365">
+                </div>
+                <div>
+                    <label>批次备注（可选）</label>
+                    <input type="text" id="gen-note" placeholder="如：小红书12月批次1">
+                </div>
+                <div>
+                    <button type="submit" class="btn" style="width: 100%;">立即生成卡密</button>
+                </div>
+            </form>
+
+            <div class="generated-box" id="generated-box">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <span style="font-size:12px; color:#ebd09c;">✅ 已生成以下制作码（一行一个，可直接复制到自动发货软件）：</span>
+                    <button type="button" class="btn-ghost" id="btn-copy-codes">📋 一键复制全部</button>
+                </div>
+                <textarea id="generated-text" readonly></textarea>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>📋 卡密列表（最近 300 条）</h2>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>制作码</th>
+                            <th>档位</th>
+                            <th>使用进度</th>
+                            <th>有效期</th>
+                            <th>备注</th>
+                            <th>状态</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="codes-tbody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>💌 已生成的私密贺卡（最近 200 张）</h2>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>贺卡链接</th>
+                            <th>标题</th>
+                            <th>档位</th>
+                            <th>自定义照片</th>
+                            <th>密码锁</th>
+                            <th>访问量</th>
+                            <th>核销卡密</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="cards-tbody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let adminToken = sessionStorage.getItem('xmas_admin_token') || '';
+
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.classList.add('show');
+            clearTimeout(window._t);
+            window._t = setTimeout(() => el.classList.remove('show'), 2600);
+        }
+
+        async function api(path, options = {}) {
+            const res = await fetch(path, {
+                ...options,
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': 'Bearer ' + adminToken,
+                    ...(options.headers || {})
+                }
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) throw new Error(data.error || ('请求失败 ' + res.status));
+            return data;
+        }
+
+        async function loadAll() {
+            const [stats, codesData, cardsData] = await Promise.all([
+                api('/api/admin/stats'),
+                api('/api/admin/codes'),
+                api('/api/admin/cards')
+            ]);
+
+            document.getElementById('st-codes').textContent = stats.totalCodes;
+            document.getElementById('st-used').textContent = stats.usedCodes;
+            document.getElementById('st-cards').textContent = stats.totalCards;
+            document.getElementById('st-views').textContent = stats.totalViews;
+
+            const codesTbody = document.getElementById('codes-tbody');
+            codesTbody.innerHTML = '';
+            codesData.codes.forEach((c) => {
+                const tr = document.createElement('tr');
+                const exhausted = c.used_count >= c.max_uses;
+                const statusBadge = c.disabled
+                    ? '<span class="badge badge-off">已停用</span>'
+                    : (exhausted ? '<span class="badge badge-off">已用完</span>' : '<span class="badge badge-ok">可用</span>');
+                tr.innerHTML = `
+                    <td class="mono">${c.code}</td>
+                    <td><span class="badge ${c.tier === 'pro' ? 'badge-pro' : 'badge-basic'}">${c.tier === 'pro' ? '尊享合照版' : '基础版'}</span></td>
+                    <td class="mono">${c.used_count} / ${c.max_uses}</td>
+                    <td>${c.expire_days} 天</td>
+                    <td>${c.note || '-'}</td>
+                    <td>${statusBadge}</td>
+                    <td><button class="btn-ghost" data-toggle="${c.code}" style="padding:3px 10px;font-size:11px;">${c.disabled ? '启用' : '停用'}</button></td>
+                `;
+                codesTbody.appendChild(tr);
+            });
+
+            codesTbody.querySelectorAll('[data-toggle]').forEach((btn) => {
+                btn.addEventListener('click', async () => {
+                    try {
+                        await api('/api/admin/codes/' + encodeURIComponent(btn.dataset.toggle) + '/toggle', { method: 'POST' });
+                        showToast('卡密状态已更新');
+                        loadAll();
+                    } catch (e) { showToast(e.message); }
+                });
+            });
+
+            const cardsTbody = document.getElementById('cards-tbody');
+            cardsTbody.innerHTML = '';
+            cardsData.cards.forEach((card) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="mono"><a class="link" href="${card.shareUrl}" target="_blank">/c/${card.id}</a></td>
+                    <td>${card.title || '-'}</td>
+                    <td><span class="badge ${card.tier === 'pro' ? 'badge-pro' : 'badge-basic'}">${card.tier === 'pro' ? '尊享版' : '基础版'}</span></td>
+                    <td class="mono">${card.photoCount} 张</td>
+                    <td>${card.hasPasscode ? '🔒 有密码' : '公开直开'}</td>
+                    <td class="mono">${card.views}</td>
+                    <td class="mono">${card.codeUsed}</td>
+                    <td><button class="btn-danger" data-del="${card.id}">删除</button></td>
+                `;
+                cardsTbody.appendChild(tr);
+            });
+
+            cardsTbody.querySelectorAll('[data-del]').forEach((btn) => {
+                btn.addEventListener('click', async () => {
+                    if (!confirm('确认删除该贺卡及其上传的照片？删除后链接将失效。')) return;
+                    try {
+                        await api('/api/admin/cards/' + encodeURIComponent(btn.dataset.del), { method: 'DELETE' });
+                        showToast('已删除贺卡');
+                        loadAll();
+                    } catch (e) { showToast(e.message); }
+                });
+            });
+        }
+
+        async function enterDashboard() {
+            try {
+                await loadAll();
+                document.getElementById('login-view').style.display = 'none';
+                document.getElementById('app-view').style.display = 'block';
+            } catch (e) {
+                sessionStorage.removeItem('xmas_admin_token');
+                adminToken = '';
+                showToast(e.message || '管理员密码不正确');
+            }
+        }
+
+        document.getElementById('login-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            adminToken = document.getElementById('token-input').value.trim();
+            sessionStorage.setItem('xmas_admin_token', adminToken);
+            enterDashboard();
+        });
+
+        document.getElementById('btn-logout').addEventListener('click', () => {
+            sessionStorage.removeItem('xmas_admin_token');
+            adminToken = '';
+            location.reload();
+        });
+
+        document.getElementById('btn-refresh').addEventListener('click', () => loadAll().then(() => showToast('数据已刷新')));
+
+        document.getElementById('gen-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            try {
+                const res = await api('/api/admin/codes/generate', {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        tier: 'pro',
+                        count: Number(document.getElementById('gen-count').value),
+                        maxUses: Number(document.getElementById('gen-uses').value),
+                        expireDays: Number(document.getElementById('gen-days').value),
+                        note: document.getElementById('gen-note').value.trim()
+                    })
+                });
+                document.getElementById('generated-text').value = res.generated.join('\n');
+                document.getElementById('generated-box').classList.add('show');
+                showToast(`成功生成 ${res.generated.length} 个制作码`);
+                loadAll();
+            } catch (err) {
+                showToast(err.message);
+            }
+        });
+
+        document.getElementById('btn-copy-codes').addEventListener('click', async () => {
+            const text = document.getElementById('generated-text').value;
+            try {
+                await navigator.clipboard.writeText(text);
+                showToast('已复制全部制作码到剪贴板');
+            } catch {
+                document.getElementById('generated-text').select();
+                document.execCommand('copy');
+                showToast('已复制全部制作码');
+            }
+        });
+
+        if (adminToken) enterDashboard();
+    </script>
+</body>
+</html>

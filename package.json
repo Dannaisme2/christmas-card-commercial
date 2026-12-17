@@ -1,0 +1,15 @@
+{
+  "name": "christmas-card-commercial",
+  "version": "1.0.0",
+  "description": "3D 圣诞粒子贺卡商业版（Node.js + SQLite + 卡密门槛 + 一人一链私密分享）",
+  "main": "server.js",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}

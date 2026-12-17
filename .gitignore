@@ -1,0 +1,6 @@
+node_modules/
+.env
+data/
+data-test/
+public/mediapipe/
+.DS_Store
