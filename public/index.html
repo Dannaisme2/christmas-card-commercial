@@ -4776,12 +4776,11 @@
                 let gestureMode = 'none'; // 'mediapipe' | 'offline' | 'none'
 
                 const MEDIAPIPE_MIRRORS = [
-                    ...(window.location.protocol.startsWith('http') ? [`${window.location.origin}/mediapipe/hands`] : []),
                     'https://cdn.jsdelivr.net/npm/@mediapipe/hands',
                     'https://fastly.jsdelivr.net/npm/@mediapipe/hands',
                     'https://gcore.jsdelivr.net/npm/@mediapipe/hands',
-                    'https://testingcf.jsdelivr.net/npm/@mediapipe/hands',
-                    'https://unpkg.com/@mediapipe/hands'
+                    'https://unpkg.com/@mediapipe/hands',
+                    ...(window.location.protocol.startsWith('http') ? [`${window.location.origin}/mediapipe/hands`] : [])
                 ];
 
                 function loadScriptOnce(src, timeoutMs = 3800) {
@@ -5388,10 +5387,10 @@
                                     });
                                     mpHandsInstance.onResults(handleHandResults);
                                 }
-                                // 首次加载 WASM + TFLite 模型约 12MB，在手机网络下预留 15 秒
+                                // 首次加载 WASM + TFLite 模型约 12MB，预留充足时间从高速 CDN 拉取
                                 await Promise.race([
                                     mpHandsInstance.send({ image: video }),
-                                    new Promise((_, rej) => setTimeout(() => rej(new Error('WASM_TIMEOUT')), 15000))
+                                    new Promise((_, rej) => setTimeout(() => rej(new Error('WASM_TIMEOUT')), 25000))
                                 ]);
                                 useMediaPipe = true;
                             } catch (mpErr) {
@@ -5422,7 +5421,8 @@
                         let isSendingHandFrame = false;
                         const pumpFrame = async (ts) => {
                             if (!handLoopActive) return;
-                            if (!isSendingHandFrame && video.readyState >= 2 && (ts - lastHandSendTime >= 36)) {
+                            const minInterval = gestureMode === 'mediapipe' ? 65 : 90;
+                            if (!isSendingHandFrame && video.readyState >= 2 && (ts - lastHandSendTime >= minInterval)) {
                                 isSendingHandFrame = true;
                                 lastHandSendTime = ts;
                                 try {
