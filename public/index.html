@@ -1572,6 +1572,10 @@
 
                 if (noteName && NOTE[noteName]) {
                     playBellNote(NOTE[noteName], durSec, 0.22);
+                    if (!isMuted) {
+                        state.musicBeat = chord ? 1.0 : 0.72;
+                        state.musicPitch = Math.max(0, Math.min(1, (NOTE[noteName] - 240) / 420));
+                    }
                 }
                 if (chord) {
                     chord.forEach((cn, idx) => {
@@ -2029,6 +2033,8 @@
                             uTime: { value: 0 },
                             uExplode: { value: 0 },
                             uDim: { value: 0 },
+                            uBeat: { value: 0 },
+                            uPitch: { value: 0.5 },
                             uHandPos: { value: new THREE.Vector3() },
                             uPixelRatio: { value: Math.min(window.devicePixelRatio || 1, 2) }
                         },
@@ -2039,6 +2045,8 @@
                             attribute float aPhase;
                             uniform float uTime;
                             uniform float uExplode;
+                            uniform float uBeat;
+                            uniform float uPitch;
                             uniform vec3 uHandPos;
                             uniform float uPixelRatio;
                             varying vec3 vColor;
@@ -2057,6 +2065,12 @@
                                 float sn = sin(swirl);
                                 vec3 mixedPos = mix(basePos, targetGalaxy, uExplode);
                                 mixedPos.xz = mat2(cs, -sn, sn, cs) * mixedPos.xz;
+
+                                // 散开成星河后，粒子随八音盒节拍与音高欢快上下波浪跳动
+                                float rDist = length(aGalaxyPos.xz);
+                                float musicWave = sin(rDist * 1.15 - uTime * 5.2 + aPhase * 0.45);
+                                float bounce = (0.38 + 0.62 * abs(musicWave)) * (0.55 + 0.45 * uPitch) * uBeat * uExplode * 0.72;
+                                mixedPos.y += bounce * (musicWave >= 0.0 ? 1.0 : -0.45);
 
                                 vec4 mvPosition = modelViewMatrix * vec4(mixedPos, 1.0);
                                 gl_PointSize = aSize * uPixelRatio * (90.0 / -mvPosition.z);
@@ -2209,6 +2223,8 @@
                             uTime: { value: 0 },
                             uExplode: { value: 0 },
                             uDim: { value: 0 },
+                            uBeat: { value: 0 },
+                            uPitch: { value: 0.5 },
                             uHandPos: { value: new THREE.Vector3() },
                             uPixelRatio: { value: Math.min(window.devicePixelRatio || 1, 2) }
                         },
@@ -2220,6 +2236,8 @@
                             attribute float aPhase;
                             uniform float uTime;
                             uniform float uExplode;
+                            uniform float uBeat;
+                            uniform float uPitch;
                             uniform vec3 uHandPos;
                             uniform float uPixelRatio;
                             varying vec3 vColor;
@@ -2229,14 +2247,21 @@
                                 vColor = aColor;
                                 float wave = 0.5 + 0.5 * sin(aProg * 16.0 - uTime * 2.0 + aPhase * 0.4);
                                 float twinkle = 0.62 + 0.38 * sin(uTime * 2.2 + aPhase);
-                                vGlow = (0.52 + 0.48 * wave) * twinkle;
+                                vGlow = (0.52 + 0.48 * wave) * twinkle * (1.0 + uBeat * 0.42 * uExplode);
 
                                 vec3 basePos = position;
                                 basePos.y += sin(uTime * 1.6 + aPhase) * 0.035;
 
                                 vec3 mixedPos = mix(basePos, aGalaxyPos + uHandPos, uExplode);
+
+                                // 香槟金星尘随音乐节拍更轻快地上下跃动
+                                float rDist = length(aGalaxyPos.xz);
+                                float musicWave = sin(rDist * 1.25 - uTime * 5.6 + aPhase * 0.55);
+                                float bounce = (0.42 + 0.58 * abs(musicWave)) * (0.55 + 0.45 * uPitch) * uBeat * uExplode * 0.92;
+                                mixedPos.y += bounce * (musicWave >= 0.0 ? 1.0 : -0.4);
+
                                 vec4 mvPosition = modelViewMatrix * vec4(mixedPos, 1.0);
-                                gl_PointSize = aSize * (0.9 + 0.24 * wave) * uPixelRatio * (68.0 / -mvPosition.z);
+                                gl_PointSize = aSize * (0.9 + 0.24 * wave + uBeat * 0.22 * uExplode) * uPixelRatio * (68.0 / -mvPosition.z);
                                 gl_Position = projectionMatrix * mvPosition;
                             }
                         `,
@@ -5077,7 +5102,7 @@
                             }
                         }
 
-                        state.handTargetRotX = THREE.MathUtils.clamp(0.08 + (state.smoothPalmY - 0.5) * 0.44, -0.22, 0.40);
+                        state.handTargetRotX = THREE.MathUtils.clamp((state.smoothPalmY - 0.5) * 1.15, -0.32, 0.42);
                         state.targetHandPos.set(
                             THREE.MathUtils.clamp((state.smoothPalmX - 0.5) * 1.35, -0.85, 0.85),
                             THREE.MathUtils.clamp((0.5 - state.smoothPalmY) * 0.85, -0.55, 0.55),
@@ -5287,7 +5312,7 @@
                             }
                         }
 
-                        state.handTargetRotX = THREE.MathUtils.clamp(0.08 + (smoothY - 0.5) * 0.42, -0.22, 0.40);
+                        state.handTargetRotX = THREE.MathUtils.clamp((smoothY - 0.5) * 1.10, -0.30, 0.40);
                         state.targetHandPos.set(
                             THREE.MathUtils.clamp((smoothX - 0.5) * 1.3, -0.85, 0.85),
                             THREE.MathUtils.clamp((0.5 - smoothY) * 0.8, -0.55, 0.55),
@@ -5528,16 +5553,24 @@
                         state.focusedItem.progress = Math.min(1, state.focusedItem.progress + dt * 2.1);
                     }
 
-                    // 更新着色器时间、展开与烟花背景淡化状态
+                    // 音乐节拍脉冲平滑衰减（驱动星河散开后的粒子欢快跳动）
+                    state.musicBeat = Math.max(0, (state.musicBeat || 0) - dt * 2.5);
+                    const curPitch = typeof state.musicPitch === 'number' ? state.musicPitch : 0.5;
+
+                    // 更新着色器时间、展开、音乐节拍与烟花背景淡化状态
                     bgStars.mat.uniforms.uTime.value = elapsed;
                     foliageSystem.mat.uniforms.uTime.value = elapsed;
                     foliageSystem.mat.uniforms.uExplode.value = state.explode;
                     foliageSystem.mat.uniforms.uDim.value = state.fireworkDim;
+                    foliageSystem.mat.uniforms.uBeat.value = state.musicBeat;
+                    foliageSystem.mat.uniforms.uPitch.value = curPitch;
                     foliageSystem.mat.depthWrite = state.fireworkDim < 0.06;
                     foliageSystem.mat.uniforms.uHandPos.value.copy(state.handPos);
                     goldenRibbon.mat.uniforms.uTime.value = elapsed;
                     goldenRibbon.mat.uniforms.uExplode.value = state.explode;
                     goldenRibbon.mat.uniforms.uDim.value = state.fireworkDim;
+                    goldenRibbon.mat.uniforms.uBeat.value = state.musicBeat;
+                    goldenRibbon.mat.uniforms.uPitch.value = curPitch;
                     goldenRibbon.mat.uniforms.uHandPos.value.copy(state.handPos);
 
                     // 同步调节挂饰、礼盒、照片与树顶星材质透明度
@@ -5578,7 +5611,7 @@
                                 state.rotY += state.velY * (dt * 60);
                                 state.handTargetRotY = state.rotY;
                             }
-                            state.rotX += (state.handTargetRotX - state.rotX) * Math.min(1, dt * 10);
+                            state.rotX += (state.handTargetRotX - state.rotX) * Math.min(1, dt * 12);
                         } else {
                             const baseSpin = state.targetExplode > 0.5 ? (0.0028 * state.galaxySpinDir) : 0.0026;
                             state.velY += (baseSpin - state.velY) * dampFactor(0.08, dt);
@@ -5587,10 +5620,10 @@
                         }
                     }
 
-                    // 散开成星河时呈优雅的宇宙倾斜角，旋转过程中所有照片与礼盒轮流来到最前方
-                    const galaxyTiltX = 0.42 * state.explode;
-                    const galaxyTiltZ = -0.32 * state.explode;
-                    const tiltDamp = dampFactor(0.1, dt);
+                    // 散开成星河时呈柔和微倾星环（默认更端正，手掌上下可明显调节俯仰角）
+                    const galaxyTiltX = 0.18 * state.explode;
+                    const galaxyTiltZ = -0.08 * state.explode;
+                    const tiltDamp = dampFactor(0.16, dt);
                     treeGroup.rotation.y = state.rotY;
                     treeGroup.rotation.x += ((state.rotX + galaxyTiltX) - treeGroup.rotation.x) * tiltDamp;
                     treeGroup.rotation.z += (galaxyTiltZ - treeGroup.rotation.z) * tiltDamp;
