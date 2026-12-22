@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>星河圣诞粒子贺卡 · Merry Christmas</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&display=swap" rel="stylesheet">
     <style>
         * {
             box-sizing: border-box;
@@ -598,154 +601,290 @@
             background: rgba(232, 207, 160, 0.2);
         }
 
-        /* ================= 定制贺卡抽屉 ================= */
-        #custom-drawer {
+        /* ================= 4 步轻奢毛玻璃制作贺卡弹窗 ================= */
+        #creator-modal {
             position: fixed;
-            top: 0;
-            right: 0;
-            bottom: 0;
-            width: min(400px, 94vw);
-            z-index: 45;
-            background: rgba(11, 18, 32, 0.92);
-            backdrop-filter: blur(18px);
-            -webkit-backdrop-filter: blur(18px);
-            border-left: 1px solid rgba(232, 207, 160, 0.22);
-            padding: 20px;
-            overflow-y: auto;
-            transform: translateX(102%);
-            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+            inset: 0;
+            z-index: 55;
+            background: rgba(5, 10, 20, 0.72);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        #creator-modal.open {
+            opacity: 1;
             pointer-events: auto;
         }
-        #custom-drawer.open {
-            transform: translateX(0);
-        }
-        .drawer-head {
+        .creator-shell {
+            width: min(500px, 95vw);
+            max-height: 92vh;
             display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 18px;
-            padding-bottom: 12px;
-            border-bottom: 1px solid rgba(232, 207, 160, 0.16);
+            flex-direction: column;
+            background: linear-gradient(165deg, rgba(19, 31, 52, 0.92) 0%, rgba(10, 17, 30, 0.96) 100%);
+            border: 1px solid rgba(232, 207, 160, 0.32);
+            border-radius: 24px;
+            box-shadow: 0 28px 80px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 244, 218, 0.12);
+            overflow: hidden;
+            position: relative;
         }
-        .drawer-head h3 {
-            font-size: 17px;
-            color: #ebd09c;
+        .creator-top {
+            padding: 20px 22px 14px;
+            text-align: center;
+            position: relative;
+            border-bottom: 1px solid rgba(232, 207, 160, 0.14);
+        }
+        .creator-close {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 1px solid rgba(232, 207, 160, 0.24);
+            background: rgba(255, 255, 255, 0.05);
+            color: #e8cfa0;
+            font-size: 18px;
+            line-height: 1;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s ease, border-color 0.2s ease;
+        }
+        .creator-close:hover {
+            background: rgba(232, 207, 160, 0.16);
+            border-color: rgba(232, 207, 160, 0.55);
+        }
+        .creator-title {
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            background: linear-gradient(180deg, #fff9ec 0%, #e6c68a 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .creator-sub {
+            font-size: 11px;
+            color: rgba(242, 234, 218, 0.62);
+            margin-top: 4px;
+            letter-spacing: 0.08em;
+        }
+        .creator-stepper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0;
+            margin-top: 16px;
+            padding: 0 10px;
+        }
+        .step-node {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 0 4px;
+            color: rgba(242, 234, 218, 0.48);
+            transition: color 0.22s ease;
+        }
+        .step-dot {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 1px solid rgba(232, 207, 160, 0.34);
+            background: rgba(255, 255, 255, 0.04);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 700;
+            transition: all 0.24s ease;
+        }
+        .step-label {
+            font-size: 11px;
+            letter-spacing: 0.06em;
+        }
+        .step-line {
+            flex: 1;
+            max-width: 56px;
+            height: 1px;
+            background: rgba(232, 207, 160, 0.22);
+            margin: 0 4px 18px;
+        }
+        .step-node.active {
+            color: #f6e1b6;
+        }
+        .step-node.active .step-dot {
+            background: linear-gradient(135deg, #f3dca8, #c79a50);
+            color: #1c1408;
+            border-color: #f6e1b6;
+            box-shadow: 0 0 14px rgba(235, 202, 138, 0.55);
+        }
+        .step-node.done {
+            color: rgba(235, 210, 160, 0.85);
+        }
+        .step-node.done .step-dot {
+            border-color: rgba(235, 210, 160, 0.7);
+            background: rgba(235, 210, 160, 0.16);
+            color: #f3dca8;
+        }
+        .creator-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 18px 22px;
+        }
+        .creator-step-pane {
+            display: none;
+        }
+        .creator-step-pane.active {
+            display: block;
+        }
+        .pane-heading {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+        .pane-heading h4 {
+            font-size: 15px;
+            color: #efd4a0;
+            letter-spacing: 0.06em;
+        }
+        .pane-heading span {
+            font-size: 11px;
+            color: rgba(242, 234, 218, 0.58);
+        }
+        .mini-curtain-preview {
+            border-radius: 14px;
+            padding: 18px 16px;
+            margin-bottom: 16px;
+            text-align: center;
+            background:
+                radial-gradient(circle at 50% 40%, rgba(255, 224, 176, 0.12), rgba(16, 4, 9, 0.55)),
+                repeating-linear-gradient(90deg, #2b0913 0px, #491323 26px, #5c1a2e 48px, #2b0913 76px);
+            border: 1px solid rgba(232, 207, 160, 0.3);
+            box-shadow: inset 0 0 36px rgba(8, 2, 5, 0.65);
+        }
+        .mini-curtain-tag {
+            font-size: 9px;
+            letter-spacing: 0.28em;
+            color: rgba(230, 204, 160, 0.8);
+            margin-bottom: 6px;
+        }
+        .mini-curtain-title {
+            font-size: 22px;
+            font-weight: 700;
+            background: linear-gradient(180deg, #fff9ec 0%, #e5c488 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 6px;
+        }
+        .mini-curtain-sub {
+            font-size: 12px;
+            color: rgba(250, 238, 218, 0.84);
+            line-height: 1.5;
+        }
+        .mini-curtain-sign {
+            font-size: 11px;
+            color: rgba(235, 212, 168, 0.74);
+            margin-top: 8px;
         }
         .field-group {
-            margin-bottom: 16px;
+            margin-bottom: 14px;
         }
         .field-group label {
             display: block;
             font-size: 12px;
             color: rgba(242, 234, 218, 0.78);
             margin-bottom: 6px;
+            letter-spacing: 0.04em;
         }
         .field-input, .field-select {
             width: 100%;
-            padding: 8px 12px;
-            border-radius: 10px;
-            border: 1px solid rgba(232, 207, 160, 0.22);
+            padding: 10px 12px;
+            border-radius: 12px;
+            border: 1px solid rgba(232, 207, 160, 0.24);
             background: rgba(255, 255, 255, 0.055);
             color: #faf3e4;
             font-size: 13px;
             outline: none;
-        }
-        .field-select option {
-            background: #10192b;
-            color: #faf3e4;
+            transition: border-color 0.2s ease, background 0.2s ease;
         }
         .field-input:focus, .field-select:focus {
             border-color: #e6c78c;
+            background: rgba(255, 255, 255, 0.085);
         }
-        .gift-editor-item {
-            padding: 11px 12px;
-            border-radius: 12px;
-            background: rgba(255, 255, 255, 0.04);
-            border: 1px solid rgba(232, 207, 160, 0.16);
-            margin-bottom: 10px;
+        /* Step 2: 9 张照片 3x3 网格 */
+        .memory-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px;
         }
-        .gift-editor-head {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-            margin-bottom: 8px;
-        }
-        .gift-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            font-size: 12px;
-            font-weight: 700;
-            color: #ebd09c;
-        }
-        .gift-swatch {
-            width: 11px;
-            height: 11px;
-            border-radius: 3px;
-            border: 1px solid rgba(242, 224, 186, 0.55);
-            display: inline-block;
-        }
-        .gift-preview-btn {
-            background: rgba(232, 207, 160, 0.14);
-            border: 1px solid rgba(232, 207, 160, 0.36);
-            color: #f3e0b8;
-            border-radius: 999px;
-            padding: 3px 10px;
-            font-size: 11px;
-            cursor: pointer;
-            transition: background 0.18s ease;
-        }
-        .gift-preview-btn:hover {
-            background: rgba(232, 207, 160, 0.26);
-        }
-        .gift-editor-row {
+        .memory-card {
             display: flex;
             flex-direction: column;
-            gap: 7px;
+            gap: 6px;
+            padding: 6px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.035);
+            border: 1px solid rgba(232, 207, 160, 0.16);
+            transition: border-color 0.2s ease, background 0.2s ease;
         }
-        .gift-photo-row {
-            display: none;
-            align-items: center;
-            gap: 10px;
-            padding: 7px 9px;
-            border-radius: 9px;
-            background: rgba(232, 207, 160, 0.08);
-            border: 1px dashed rgba(232, 207, 160, 0.34);
-            position: relative;
-            overflow: hidden;
-            cursor: pointer;
-            transition: background 0.18s ease, border-color 0.18s ease;
-        }
-        .gift-photo-row.visible {
-            display: flex;
-        }
-        .gift-photo-row.drag-over {
-            background: rgba(232, 207, 160, 0.2);
+        .memory-card.drag-over {
             border-color: #e6c78c;
-        }
-        .gift-photo-thumb {
-            width: 48px;
-            height: 38px;
-            border-radius: 6px;
-            object-fit: cover;
-            border: 1px solid rgba(232, 207, 160, 0.45);
-            background: #141d2c;
-            flex-shrink: 0;
-        }
-        .gift-upload-btn {
-            flex: 1;
             background: rgba(232, 207, 160, 0.14);
-            border: 1px solid rgba(232, 207, 160, 0.38);
-            color: #f3e0b8;
-            border-radius: 8px;
-            padding: 6px 10px;
-            font-size: 12px;
-            text-align: center;
-            transition: background 0.18s ease;
         }
-        .gift-photo-row:hover .gift-upload-btn {
-            background: rgba(232, 207, 160, 0.24);
+        .memory-thumb-wrap {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 4 / 3;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid rgba(232, 207, 160, 0.26);
+            cursor: pointer;
+            background: #10192b;
+            margin-bottom: 0 !important;
+        }
+        .memory-thumb {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .memory-thumb-badge {
+            position: absolute;
+            right: 5px;
+            bottom: 5px;
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 999px;
+            background: rgba(8, 14, 26, 0.72);
+            color: #f3e0b8;
+            border: 1px solid rgba(232, 207, 160, 0.3);
+            pointer-events: none;
+        }
+        .memory-caption-input {
+            width: 100%;
+            padding: 5px 7px;
+            border-radius: 8px;
+            border: 1px solid rgba(232, 207, 160, 0.18);
+            background: rgba(255, 255, 255, 0.045);
+            color: #f7efe0;
+            font-size: 11px;
+            outline: none;
+        }
+        .memory-caption-input:focus {
+            border-color: #e6c78c;
+            background: rgba(255, 255, 255, 0.08);
         }
         .native-file-overlay {
             position: absolute;
@@ -757,41 +896,219 @@
             font-size: 0;
             z-index: 2;
         }
-        .memory-editor-item {
+        /* Step 3: 3 个礼盒卡片 */
+        .gift-card {
+            padding: 12px 13px;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(232, 207, 160, 0.18);
+            margin-bottom: 11px;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .gift-card.is-video {
+            border-color: rgba(235, 202, 138, 0.55);
+            box-shadow: 0 0 22px rgba(235, 202, 138, 0.12);
+        }
+        .gift-card-head {
             display: flex;
-            gap: 10px;
-            padding: 10px;
-            border-radius: 12px;
-            background: rgba(255, 255, 255, 0.038);
-            border: 1px solid rgba(232, 207, 160, 0.14);
-            margin-bottom: 10px;
             align-items: center;
-            transition: border-color 0.18s ease, background 0.18s ease;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 9px;
         }
-        .memory-editor-item.drag-over {
-            border-color: #e6c78c;
-            background: rgba(232, 207, 160, 0.14);
+        .gift-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 13px;
+            font-weight: 700;
+            color: #efd4a0;
         }
-        .memory-thumb-wrap {
-            position: relative;
-            width: 56px;
-            height: 56px;
-            border-radius: 8px;
-            overflow: hidden;
-            border: 1px solid rgba(232, 207, 160, 0.36);
-            flex-shrink: 0;
+        .gift-swatch {
+            width: 12px;
+            height: 12px;
+            border-radius: 4px;
+            border: 1px solid rgba(242, 224, 186, 0.55);
+            display: inline-block;
+        }
+        .gift-preview-btn {
+            background: rgba(232, 207, 160, 0.12);
+            border: 1px solid rgba(232, 207, 160, 0.34);
+            color: #f3e0b8;
+            border-radius: 999px;
+            padding: 3px 10px;
+            font-size: 11px;
             cursor: pointer;
-            margin-bottom: 0 !important;
         }
-        .memory-thumb {
-            width: 100%;
-            height: 100%;
+        .gift-seg {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            padding: 3px;
+            border-radius: 999px;
+            background: rgba(6, 12, 24, 0.55);
+            border: 1px solid rgba(232, 207, 160, 0.22);
+            margin-bottom: 9px;
+        }
+        .gift-seg-btn {
+            padding: 6px 10px;
+            border-radius: 999px;
+            border: none;
+            background: transparent;
+            color: rgba(242, 234, 218, 0.72);
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .gift-seg-btn.active {
+            background: linear-gradient(135deg, #f0d7a6, #c6994f);
+            color: #1c1408;
+            font-weight: 700;
+        }
+        .gift-seg-btn:disabled {
+            opacity: 0.36;
+            cursor: not-allowed;
+        }
+        .gift-upload-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 10px;
+            border-radius: 10px;
+            background: rgba(232, 207, 160, 0.06);
+            border: 1px dashed rgba(232, 207, 160, 0.34);
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+            margin-bottom: 8px;
+        }
+        .gift-upload-row.drag-over {
+            background: rgba(232, 207, 160, 0.18);
+            border-color: #e6c78c;
+        }
+        .gift-photo-thumb {
+            width: 52px;
+            height: 38px;
+            border-radius: 6px;
             object-fit: cover;
-            display: block;
+            border: 1px solid rgba(232, 207, 160, 0.4);
+            background: #141d2c;
+            flex-shrink: 0;
         }
-        .memory-fields {
+        .gift-video-badge {
+            width: 52px;
+            height: 38px;
+            border-radius: 6px;
+            background: linear-gradient(135deg, #1b2d4a, #2c4166);
+            border: 1px solid rgba(235, 202, 138, 0.5);
+            color: #f6e1b6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+        .gift-upload-text {
             flex: 1;
-            min-width: 0;
+            font-size: 12px;
+            color: #f3e0b8;
+            line-height: 1.4;
+        }
+        .gift-upload-text small {
+            display: block;
+            font-size: 10px;
+            color: rgba(242, 234, 218, 0.58);
+        }
+        /* Footer */
+        .creator-foot {
+            padding: 14px 22px 18px;
+            border-top: 1px solid rgba(232, 207, 160, 0.14);
+            background: rgba(9, 15, 27, 0.72);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .publish-primary-btn {
+            width: 100%;
+            padding: 12px 18px;
+            border: none;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #f3dca8, #c79a50);
+            color: #1c1408;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            cursor: pointer;
+            box-shadow: 0 8px 24px rgba(210, 165, 86, 0.28);
+            transition: transform 0.16s ease, box-shadow 0.16s ease;
+        }
+        .publish-primary-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 10px 28px rgba(210, 165, 86, 0.42);
+        }
+        .publish-primary-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        .creator-back-btn {
+            background: none;
+            border: none;
+            color: rgba(242, 234, 218, 0.64);
+            font-size: 12px;
+            cursor: pointer;
+            padding: 4px;
+            text-align: center;
+        }
+        .creator-back-btn:hover {
+            color: #f3e0b8;
+        }
+        .privacy-tip-box {
+            padding: 11px 13px;
+            border-radius: 12px;
+            background: rgba(232, 207, 160, 0.07);
+            border: 1px solid rgba(232, 207, 160, 0.2);
+            font-size: 12px;
+            line-height: 1.65;
+            color: rgba(242, 234, 218, 0.78);
+            margin-bottom: 14px;
+        }
+        .code-status {
+            font-size: 12px;
+            margin-top: 8px;
+            min-height: 18px;
+            color: rgba(242, 234, 218, 0.78);
+            text-align: center;
+        }
+        .code-status.ok { color: #9ce6be; }
+        .code-status.err { color: #ffb3be; }
+        .share-result-box {
+            display: none;
+            margin-top: 14px;
+            padding: 14px;
+            border-radius: 14px;
+            background: rgba(156, 230, 190, 0.08);
+            border: 1px solid rgba(156, 230, 190, 0.34);
+        }
+        .share-result-box.show { display: block; }
+        .share-url-input {
+            width: 100%;
+            margin: 8px 0 10px;
+            padding: 9px 11px;
+            border-radius: 10px;
+            border: 1px solid rgba(232, 207, 160, 0.3);
+            background: rgba(5, 10, 20, 0.7);
+            color: #f8e6bd;
+            font-size: 12px;
+        }
+        .share-result-actions {
+            display: flex;
+            gap: 8px;
+        }
+        .share-warn {
+            margin-top: 9px;
+            font-size: 11px;
+            color: #f5d89e;
+            line-height: 1.5;
         }
 
         /* Toast 提示气泡 */
@@ -800,10 +1117,10 @@
             top: 74px;
             left: 50%;
             transform: translateX(-50%) translateY(-10px);
-            z-index: 60;
+            z-index: 70;
             padding: 8px 18px;
             border-radius: 999px;
-            background: rgba(14, 22, 38, 0.86);
+            background: rgba(14, 22, 38, 0.88);
             backdrop-filter: blur(10px);
             -webkit-backdrop-filter: blur(10px);
             border: 1px solid rgba(232, 207, 160, 0.36);
@@ -850,134 +1167,39 @@
                 bottom: 112px;
                 right: 12px;
             }
+            .memory-grid {
+                gap: 7px;
+            }
         }
 
-        /* ================= 商业化：生成专属链接弹窗 & 幕布密码锁 & 裂变入口 ================= */
-        .drawer-publish-bar {
-            position: sticky;
-            bottom: -20px;
-            margin: 18px -20px -20px;
-            padding: 14px 20px 18px;
-            background: linear-gradient(180deg, rgba(11, 18, 32, 0.2) 0%, rgba(11, 18, 32, 0.98) 28%);
-            border-top: 1px solid rgba(232, 207, 160, 0.22);
-        }
-        .publish-primary-btn {
-            width: 100%;
-            padding: 11px 16px;
-            border: none;
-            border-radius: 999px;
-            background: linear-gradient(135deg, #f0d7a6, #c6994f);
-            color: #1c1408;
-            font-size: 13px;
-            font-weight: 700;
-            letter-spacing: 0.06em;
-            cursor: pointer;
-            box-shadow: 0 8px 24px rgba(210, 165, 86, 0.28);
-            transition: transform 0.16s ease, box-shadow 0.16s ease;
-        }
-        .publish-primary-btn:hover {
-            transform: translateY(-1px);
-            box-shadow: 0 10px 28px rgba(210, 165, 86, 0.42);
-        }
-        .publish-primary-btn:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
-        }
-        #publish-modal {
-            position: fixed;
-            inset: 0;
-            z-index: 55;
-            background: rgba(5, 10, 20, 0.78);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 18px;
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.28s ease;
-        }
-        #publish-modal.open {
-            opacity: 1;
-            pointer-events: auto;
-        }
-        .publish-card {
-            width: min(420px, 92vw);
-            background: rgba(12, 20, 36, 0.96);
-            border: 1px solid rgba(232, 207, 160, 0.32);
-            border-radius: 18px;
-            padding: 22px;
-            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
-            color: #f4ece0;
-        }
-        .publish-head {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 14px;
-        }
-        .publish-head h3 {
-            font-size: 16px;
-            color: #ebd09c;
-        }
-        .code-check-row {
-            display: flex;
-            gap: 8px;
-        }
-        .code-status {
-            font-size: 12px;
-            margin-top: 6px;
-            min-height: 18px;
-            color: rgba(242, 234, 218, 0.75);
-        }
-        .code-status.ok { color: #9ce6be; }
-        .code-status.err { color: #ffb3be; }
-        .share-result-box {
-            display: none;
-            margin-top: 14px;
-            padding: 12px;
-            border-radius: 12px;
-            background: rgba(232, 207, 160, 0.09);
-            border: 1px solid rgba(232, 207, 160, 0.34);
-        }
-        .share-result-box.show { display: block; }
-        .share-url-input {
-            width: 100%;
-            margin: 8px 0 10px;
-            padding: 8px 10px;
-            border-radius: 8px;
-            border: 1px solid rgba(232, 207, 160, 0.3);
-            background: rgba(5, 10, 20, 0.7);
-            color: #f8e6bd;
-            font-size: 12px;
-        }
-        .share-result-actions {
-            display: flex;
-            gap: 8px;
-        }
         #curtain-passcode-box {
             display: none;
             pointer-events: auto;
             margin: 0 auto 22px;
-            width: min(290px, 84vw);
-            background: rgba(16, 6, 10, 0.56);
-            border: 1px solid rgba(235, 207, 152, 0.38);
-            border-radius: 14px;
-            padding: 14px;
-            backdrop-filter: blur(8px);
+            width: min(300px, 86vw);
+            background: rgba(16, 6, 10, 0.62);
+            border: 1px solid rgba(235, 207, 152, 0.4);
+            border-radius: 16px;
+            padding: 16px;
+            backdrop-filter: blur(10px);
         }
         #curtain-passcode-box.show { display: block; }
+        .curtain-lock-hint {
+            font-size: 12px;
+            color: rgba(246, 224, 178, 0.86);
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
         #curtain-passcode-box input {
             width: 100%;
-            padding: 9px 12px;
+            padding: 10px 12px;
             border-radius: 10px;
             border: 1px solid rgba(235, 207, 152, 0.35);
             background: rgba(255, 255, 255, 0.08);
             color: #fff8eb;
             font-size: 14px;
             text-align: center;
-            letter-spacing: 0.16em;
+            letter-spacing: 0.14em;
             outline: none;
             margin-bottom: 10px;
         }
@@ -1030,6 +1252,82 @@
             backdrop-filter: blur(6px);
             -webkit-backdrop-filter: blur(6px);
         }
+
+        /* ================= 许愿烟花后：星夜手写体许愿文字 ================= */
+        #wish-handwriting-overlay {
+            position: fixed;
+            top: 24%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: min(760px, 90vw);
+            z-index: 32;
+            text-align: center;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.9s ease, transform 1.2s ease;
+        }
+        #wish-handwriting-overlay.active {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+        #wish-handwriting-overlay.fading {
+            opacity: 0;
+            transform: translateX(-50%) translateY(-18px);
+        }
+        .wish-hw-line {
+            font-family: 'Ma Shan Zheng', 'STXingkai', 'Xingkai SC', 'STKaiti', 'KaiTi', 'Kaiti SC', 'Segoe Script', cursive;
+            font-size: clamp(34px, 6.4vw, 64px);
+            font-weight: 400;
+            line-height: 1.48;
+            letter-spacing: 0.14em;
+            color: #fffbf2;
+            text-shadow:
+                0 0 18px rgba(255, 232, 168, 0.9),
+                0 0 40px rgba(235, 196, 118, 0.52),
+                0 0 70px rgba(196, 164, 248, 0.32),
+                0 4px 16px rgba(4, 8, 18, 0.78);
+            word-break: break-word;
+        }
+        .wish-hw-char {
+            display: inline-block;
+            opacity: 0;
+            transform: translateY(12px) scale(0.84) rotate(-4deg);
+            filter: blur(4px);
+            clip-path: inset(0 100% 0 0);
+            transition:
+                opacity 0.36s ease,
+                transform 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+                filter 0.36s ease,
+                clip-path 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .wish-hw-char.written {
+            opacity: 1;
+            transform: translateY(0) scale(1) rotate(0deg);
+            filter: blur(0);
+            clip-path: inset(0 0 0 0);
+        }
+        .wish-hw-nib {
+            display: inline-block;
+            color: #fff2c4;
+            font-size: 0.62em;
+            margin-left: 3px;
+            vertical-align: middle;
+            text-shadow: 0 0 14px #ffe08a, 0 0 28px #fff7d6;
+            animation: penBlink 0.6s ease-in-out infinite;
+            transition: opacity 0.45s ease;
+        }
+        .wish-hw-sub {
+            margin-top: 10px;
+            font-size: 12px;
+            letter-spacing: 0.28em;
+            color: rgba(246, 229, 192, 0.82);
+            text-shadow: 0 0 12px rgba(235, 204, 142, 0.45);
+            opacity: 0;
+            transition: opacity 0.7s ease;
+        }
+        .wish-hw-sub.show {
+            opacity: 1;
+        }
     </style>
 </head>
 <body>
@@ -1043,7 +1341,8 @@
             <h1 class="curtain-title" id="curtain-title-text">圣诞快乐</h1>
             <p class="curtain-to" id="curtain-to-text">致我最珍贵的朋友 · 愿星河与暖光常伴你</p>
             <div id="curtain-passcode-box">
-                <input type="password" id="curtain-passcode-input" maxlength="16" placeholder="请输入私密开启密码" autocomplete="off">
+                <div class="curtain-lock-hint" id="curtain-lock-hint"></div>
+                <input type="password" id="curtain-passcode-input" maxlength="20" placeholder="请输入开启暗号" autocomplete="off">
                 <button type="button" class="publish-primary-btn" id="curtain-unlock-btn">🔓 解锁这份专属贺卡</button>
                 <div id="curtain-passcode-err"></div>
             </div>
@@ -1076,7 +1375,7 @@
         <!-- 右上角控制按钮 -->
         <div class="top-actions">
             <button class="glass-btn" id="btn-camera">👋 开启手势控制</button>
-            <button class="glass-btn" id="btn-customize">🎨 定制贺卡</button>
+            <button class="glass-btn" id="btn-customize">✨ 制作专属贺卡</button>
         </div>
 
         <!-- 左下角音乐控制 -->
@@ -1098,8 +1397,8 @@
             </form>
         </div>
 
-        <!-- 裂变转化入口（基础版展示，尊享版自动隐藏去水印） -->
-        <a id="make-own-pill" href="/">🎁 我也要定制一张</a>
+        <!-- 社交裂变入口（收到的贺卡上始终显示） -->
+        <a id="make-own-pill" href="/">🎁 我也做一张</a>
 
         <!-- 右下角摄像头手势预览 -->
         <div id="camera-pip">
@@ -1107,6 +1406,12 @@
             <canvas id="hand-canvas"></canvas>
             <div class="pip-badge mono" id="pip-badge">✊成树 🖐️动转停缓转 👌看前照/拆礼</div>
         </div>
+    </div>
+
+    <!-- 许愿烟花后：星夜手写体许愿文字层 -->
+    <div id="wish-handwriting-overlay">
+        <div class="wish-hw-line" id="wish-hw-line"></div>
+        <div class="wish-hw-sub mono" id="wish-hw-sub">✦ WISH UPON A CHRISTMAS STAR ✦</div>
     </div>
 
     <!-- 星夜手写体浮现层（照片/礼物上前时显示） -->
@@ -1133,68 +1438,112 @@
         </div>
     </div>
 
-    <!-- 定制贺卡侧边抽屉 -->
-    <aside id="custom-drawer">
-        <div class="drawer-head">
-            <h3>🎨 定制你的圣诞贺卡</h3>
-            <button class="glass-btn" id="drawer-close">预览效果</button>
-        </div>
-        <div class="field-group">
-            <label>贺卡主标题</label>
-            <input type="text" class="field-input" id="edit-title" value="圣诞快乐">
-        </div>
-        <div class="field-group">
-            <label>副标题 / 写给谁</label>
-            <input type="text" class="field-input" id="edit-sub" value="致我最珍贵的朋友 · 愿星河与暖光常伴你">
-        </div>
-        <div class="field-group">
-            <label>落款署名</label>
-            <input type="text" class="field-input" id="edit-sign" value="—— 你的朋友">
-        </div>
-        <div class="field-group">
-            <label>🎁 定制 3 个礼盒（选择打开后的 3D 礼物与手写祝福说明）：</label>
-            <div id="gift-editor-list"></div>
-        </div>
-        <div class="field-group">
-            <label>📸 点击或拖拽图片到缩略图上传本地合照，并编辑祝福语（共 12 张）：</label>
-            <div id="memory-editor-list"></div>
-        </div>
-        <div class="drawer-publish-bar">
-            <button type="button" class="publish-primary-btn" id="btn-open-publish">✨ 生成专属私密分享链接</button>
-        </div>
-    </aside>
-
-    <!-- 卡密核验 & 生成专属分享链接弹窗 -->
-    <div id="publish-modal">
-        <div class="publish-card">
-            <div class="publish-head">
-                <h3>✨ 生成专属私密分享链接</h3>
-                <button type="button" class="glass-btn" id="publish-close" style="padding:4px 12px;">关闭</button>
-            </div>
-            <p style="font-size:12px; color:rgba(242,234,218,0.72); line-height:1.6; margin-bottom:14px;">
-                输入制作码后，你的文案、3D 礼盒与最多 15 张自定义合照将保存为一份独立私密链接；发给朋友后对方手机/电脑可直接打开并用手势互动。贺卡链接仅保留 1 个月，建议录屏留念。
-            </p>
-            <div class="field-group">
-                <label>制作码 / 卡密（必填）</label>
-                <div class="code-check-row">
-                    <input type="text" class="field-input mono" id="pub-code" placeholder="如：XMAS-8K2M-9P4Q" autocomplete="off">
-                    <button type="button" class="glass-btn" id="btn-verify-code" style="flex-shrink:0;">核验</button>
+    <!-- 4 步轻奢毛玻璃制作贺卡弹窗 -->
+    <div id="creator-modal">
+        <div class="creator-shell">
+            <div class="creator-top">
+                <button type="button" class="creator-close" id="creator-close" title="返回 3D 预览">×</button>
+                <div class="creator-title">制作专属圣诞贺卡</div>
+                <div class="creator-sub">免费制作 · 仅收卡人可开启 · 保留 1 个月</div>
+                <div class="creator-stepper" id="creator-stepper">
+                    <button type="button" class="step-node active" data-step="1">
+                        <span class="step-dot">1</span><span class="step-label">幕布</span>
+                    </button>
+                    <div class="step-line"></div>
+                    <button type="button" class="step-node" data-step="2">
+                        <span class="step-dot">2</span><span class="step-label">回忆</span>
+                    </button>
+                    <div class="step-line"></div>
+                    <button type="button" class="step-node" data-step="3">
+                        <span class="step-dot">3</span><span class="step-label">礼物</span>
+                    </button>
+                    <div class="step-line"></div>
+                    <button type="button" class="step-node" data-step="4">
+                        <span class="step-dot">4</span><span class="step-label">暗号</span>
+                    </button>
                 </div>
-                <div class="code-status" id="pub-code-status"></div>
             </div>
-            <div class="field-group">
-                <label>私密开启密码（可选，留空则朋友点开直接看）</label>
-                <input type="text" class="field-input" id="pub-passcode" maxlength="16" placeholder="例如：1225 或对方的生日" autocomplete="off">
-            </div>
-            <button type="button" class="publish-primary-btn" id="btn-submit-publish">🎁 确认生成专属链接</button>
 
-            <div class="share-result-box" id="share-result-box">
-                <div style="font-size:12px; color:#9ce6be; font-weight:700;">✅ 专属私密贺卡已生成！复制链接发给 TA 吧：</div>
-                <input type="text" class="share-url-input mono" id="share-url-output" readonly>
-                <div class="share-result-actions">
-                    <button type="button" class="publish-primary-btn" id="btn-copy-share" style="flex:1; padding:8px 12px;">📋 复制专属链接</button>
-                    <a id="btn-open-share" href="#" target="_blank" class="glass-btn" style="text-decoration:none; justify-content:center;">🔗 打开预览</a>
+            <div class="creator-body">
+                <!-- 第 1 步：幕布 -->
+                <div class="creator-step-pane active" data-pane="1">
+                    <div class="pane-heading">
+                        <h4>红色丝绒幕布</h4>
+                        <span>解锁后展示给 Ta 看</span>
+                    </div>
+                    <div class="mini-curtain-preview">
+                        <div class="mini-curtain-tag mono">MERRY CHRISTMAS · 2026</div>
+                        <div class="mini-curtain-title" id="mini-curtain-title">圣诞快乐</div>
+                        <div class="mini-curtain-sub" id="mini-curtain-sub">致我最珍贵的朋友 · 愿星河与暖光常伴你</div>
+                        <div class="mini-curtain-sign" id="mini-curtain-sign">—— 你的朋友</div>
+                    </div>
+                    <div class="field-group">
+                        <label>幕布主标题</label>
+                        <input type="text" class="field-input" id="edit-title" maxlength="40" value="圣诞快乐" placeholder="例如：圣诞快乐">
+                    </div>
+                    <div class="field-group">
+                        <label>幕布上的那句话</label>
+                        <input type="text" class="field-input" id="edit-sub" maxlength="80" value="致我最珍贵的朋友 · 愿星河与暖光常伴你" placeholder="写给 Ta 的开场白">
+                    </div>
+                    <div class="field-group">
+                        <label>落款署名</label>
+                        <input type="text" class="field-input" id="edit-sign" maxlength="36" value="—— 你的朋友" placeholder="例如：—— 小鹿">
+                    </div>
                 </div>
+
+                <!-- 第 2 步：9 段回忆 -->
+                <div class="creator-step-pane" data-pane="2">
+                    <div class="pane-heading">
+                        <h4>9 段回忆</h4>
+                        <span>点照片上传 · 每张下面写一句话</span>
+                    </div>
+                    <div class="memory-grid" id="memory-editor-list"></div>
+                </div>
+
+                <!-- 第 3 步：3 个礼物 -->
+                <div class="creator-step-pane" data-pane="3">
+                    <div class="pane-heading">
+                        <h4>3 个礼物</h4>
+                        <span>照片或视频 · 最多 1 个藏视频（≤30秒）</span>
+                    </div>
+                    <div id="gift-editor-list"></div>
+                </div>
+
+                <!-- 第 4 步：设置开启暗号 -->
+                <div class="creator-step-pane" data-pane="4">
+                    <div class="pane-heading">
+                        <h4>设置开启暗号</h4>
+                        <span>只有 Ta 能打开</span>
+                    </div>
+                    <div class="privacy-tip-box">
+                        🔒 <strong>私密保护</strong>：别人即使拿到链接，也看不到你的标题、照片、视频和祝福语；必须输对暗号才能解锁。暗号连续输错 5 次将锁定 10 分钟。<br>
+                        ⏳ 贺卡免费保存 <strong>1 个月</strong>，建议提醒 Ta 录屏留念。
+                    </div>
+                    <div class="field-group">
+                        <label>开启暗号（必填，1~20 字）</label>
+                        <input type="text" class="field-input" id="pub-passcode" maxlength="20" placeholder="例如：Ta 的生日、你们之间的小昵称" autocomplete="off">
+                    </div>
+                    <div class="field-group">
+                        <label>暗号提示（选填，将显示在锁屏幕布上）</label>
+                        <input type="text" class="field-input" id="pub-passcode-hint" maxlength="40" placeholder="例如：我们第一次见面的日期（4位数字）" autocomplete="off">
+                    </div>
+                    <div class="code-status" id="pub-code-status"></div>
+
+                    <div class="share-result-box" id="share-result-box">
+                        <div style="font-size:13px; color:#9ce6be; font-weight:700;">✅ 专属私密贺卡已生成！</div>
+                        <input type="text" class="share-url-input mono" id="share-url-output" readonly>
+                        <div class="share-result-actions">
+                            <button type="button" class="publish-primary-btn" id="btn-copy-share" style="flex:1; padding:9px 12px; font-size:13px;">📋 复制专属链接</button>
+                            <a id="btn-open-share" href="#" target="_blank" class="glass-btn" style="text-decoration:none; justify-content:center;">🔗 打开预览</a>
+                        </div>
+                        <div class="share-warn">⚠️ 请把「专属链接」和「开启暗号」分开发给 Ta，避免被转发泄露。</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="creator-foot">
+                <button type="button" class="publish-primary-btn" id="creator-next-btn">下一步：9 段回忆</button>
+                <button type="button" class="creator-back-btn" id="creator-prev-btn" style="display:none;">上一步</button>
             </div>
         </div>
     </div>
@@ -1231,16 +1580,11 @@
         };
 
         /* =========================================================================
-           3 个礼盒的 3D 礼物选项与默认配置
+           3 个礼盒的礼物选项（照片 / 视频）与默认配置
            ========================================================================= */
         const GIFT_ITEM_OPTIONS = [
-            { value: 'apple', label: '🍎 圣诞平安果（3D）' },
-            { value: 'bear', label: '🧸 迷你泰迪熊（3D）' },
-            { value: 'heart', label: '💎 水晶红心（3D）' },
-            { value: 'ring', label: '💍 星光钻戒（3D）' },
-            { value: 'snowman', label: '⛄ 迷你雪人（3D）' },
-            { value: 'card', label: '🎫 金箔心愿卡（3D 卡片）' },
-            { value: 'photo', label: '🖼️ 自定义照片（上传图片）' }
+            { value: 'photo', label: '🖼️ 专属照片' },
+            { value: 'video', label: '🎬 惊喜视频（最多 1 个）' }
         ];
 
         const GIFT_CONFIGS = [
@@ -1249,27 +1593,36 @@
                 swatch: '#a62b3b',
                 boxHex: 0xa62b3b,
                 ribbonHex: 0xe6c47e,
-                giftType: 'apple',
+                giftType: 'photo',
                 photoImg: null,
-                message: '叮咚！拆开这份圣诞惊喜，送你一颗平安果，愿你岁岁平安、顺遂常伴。'
+                videoUrl: null,
+                videoFile: null,
+                videoDuration: 0,
+                message: '叮咚！拆开这份圣诞惊喜，愿你岁岁平安、顺遂常伴。'
             },
             {
                 name: '松绿鎏金礼盒',
                 swatch: '#225946',
                 boxHex: 0x225946,
                 ribbonHex: 0xe6c47e,
-                giftType: 'bear',
+                giftType: 'photo',
                 photoImg: null,
-                message: '把一只温暖软萌的小熊送给你，愿它替我陪伴你的每一个冬日夜晚。'
+                videoUrl: null,
+                videoFile: null,
+                videoDuration: 0,
+                message: '把一份温暖藏进礼盒送给你，愿它替我陪伴你的每一个冬日夜晚。'
             },
             {
                 name: '暖白绯红礼盒',
                 swatch: '#efe6d6',
                 boxHex: 0xefe6d6,
                 ribbonHex: 0xa62b3b,
-                giftType: 'card',
+                giftType: 'photo',
                 photoImg: null,
-                message: '这是一张永不过期的圣诞心愿兑换卡，愿你心中所盼皆能如期而至。'
+                videoUrl: null,
+                videoFile: null,
+                videoDuration: 0,
+                message: '这是一份只属于你的圣诞惊喜，愿你心中所盼皆能如期而至。'
             }
         ];
 
@@ -1327,7 +1680,7 @@
         }
 
         /* =========================================================================
-           12 张回忆照片数据
+           9 张回忆照片数据（与 3 个礼盒共同组成 12 位星河环形轨道）
            ========================================================================= */
         const MEMORIES = [
             {
@@ -1383,24 +1736,6 @@
                 tag: 'MEMORY #09 · CANDLELIGHT',
                 message: '愿窗外的寒风吹不散屋里的烛光，你想要的温柔都在路上。',
                 img: createArtCardDataURL(['#3c271a', '#6e4a2f'], '🕯️', '暖冬烛光')
-            },
-            {
-                id: 10,
-                tag: 'MEMORY #10 · SNOWMAN',
-                message: '如果今年下雪了，记得一起堆个笑得最灿烂的小雪人吧。',
-                img: createArtCardDataURL(['#1b364d', '#33617a'], '⛄', '冬日雪人')
-            },
-            {
-                id: 11,
-                tag: 'MEMORY #11 · FIREPLACE',
-                message: '愿你每个疲惫的夜晚，都能拥抱像壁炉一样踏实温暖的梦境。',
-                img: createArtCardDataURL(['#45211d', '#753c30'], '🔥', '壁炉暖意')
-            },
-            {
-                id: 12,
-                tag: 'MEMORY #12 · SWEET WISH',
-                message: '十二月的尾巴藏着全年最好的收尾，祝你岁岁常欢愉，年年皆胜意。',
-                img: createArtCardDataURL(['#20382e', '#3e6353'], '🍪', '岁末甜愿')
             }
         ];
 
@@ -1409,6 +1744,7 @@
            ========================================================================= */
         const state = {
             curtainDropped: false,
+            curtainLocked: false,
             targetExplode: 0,       // 0 = 圣诞树，1 = 星河散开
             explode: 0,
             fireworkDim: 0,         // 烟花绽放时背景圣诞树柔和淡化程度（0~1）
@@ -1419,6 +1755,9 @@
             handPos: null,
             modalOpen: false,
             focusedItem: null,      // { type: 'photo'|'gift', index, progress }
+            orbitBounce: new Float32Array(12),
+            orbitStep: 0,
+            activeVideoGift: null,  // 已打开并持续播放的视频礼物状态
             signature: '—— 你的朋友',
             cameraActive: false,
             smoothPalmX: null,
@@ -1457,6 +1796,7 @@
             let isPlaying = false;
             let isMuted = false;
             let volume = 0.55;
+            let duckScale = 1.0;
             let timerId = null;
             let stepIndex = 0;
 
@@ -1573,8 +1913,18 @@
                 if (noteName && NOTE[noteName]) {
                     playBellNote(NOTE[noteName], durSec, 0.22);
                     if (!isMuted) {
-                        state.musicBeat = chord ? 1.0 : 0.72;
-                        state.musicPitch = Math.max(0, Math.min(1, (NOTE[noteName] - 240) / 420));
+                        if (!state.orbitBounce || state.orbitBounce.length !== 12) {
+                            state.orbitBounce = new Float32Array(12);
+                        }
+                        const pitchNorm = Math.max(0, Math.min(1, (NOTE[noteName] - 240) / 420));
+                        state.orbitStep = ((state.orbitStep || 0) + 1) % 12;
+                        const slot = state.orbitStep;
+                        const strength = (chord ? 0.94 : 0.70) + pitchNorm * 0.30;
+                        state.orbitBounce[slot] = Math.max(state.orbitBounce[slot], strength);
+                        if (chord) {
+                            const nextSlot = (slot + 1) % 12;
+                            state.orbitBounce[nextSlot] = Math.max(state.orbitBounce[nextSlot], strength * 0.48);
+                        }
                     }
                 }
                 if (chord) {
@@ -1599,6 +1949,13 @@
                 } catch (e) {}
             }
 
+            function applyMasterGain() {
+                if (masterGain && ctx) {
+                    const target = isMuted ? 0 : (volume * duckScale);
+                    masterGain.gain.setTargetAtTime(target, ctx.currentTime, 0.12);
+                }
+            }
+
             return {
                 start() {
                     try {
@@ -1606,21 +1963,22 @@
                         if (isPlaying) return;
                         isPlaying = true;
                         stepIndex = 0;
+                        applyMasterGain();
                         scheduleNext();
                     } catch (e) {}
                 },
                 setVolume(v) {
                     volume = Math.max(0, Math.min(1, v));
-                    if (masterGain && !isMuted) {
-                        masterGain.gain.setTargetAtTime(volume, ctx.currentTime, 0.04);
-                    }
+                    applyMasterGain();
+                },
+                setDucking(ducked) {
+                    duckScale = ducked ? 0.16 : 1.0;
+                    applyMasterGain();
                 },
                 toggleMute() {
                     ensureCtx();
                     isMuted = !isMuted;
-                    if (masterGain) {
-                        masterGain.gain.setTargetAtTime(isMuted ? 0 : volume, ctx.currentTime, 0.04);
-                    }
+                    applyMasterGain();
                     return isMuted;
                 },
                 playChimeBurst
@@ -2066,12 +2424,6 @@
                                 vec3 mixedPos = mix(basePos, targetGalaxy, uExplode);
                                 mixedPos.xz = mat2(cs, -sn, sn, cs) * mixedPos.xz;
 
-                                // 散开成星河后，粒子随八音盒节拍与音高欢快上下波浪跳动
-                                float rDist = length(aGalaxyPos.xz);
-                                float musicWave = sin(rDist * 1.15 - uTime * 5.2 + aPhase * 0.45);
-                                float bounce = (0.38 + 0.62 * abs(musicWave)) * (0.55 + 0.45 * uPitch) * uBeat * uExplode * 0.72;
-                                mixedPos.y += bounce * (musicWave >= 0.0 ? 1.0 : -0.45);
-
                                 vec4 mvPosition = modelViewMatrix * vec4(mixedPos, 1.0);
                                 gl_PointSize = aSize * uPixelRatio * (90.0 / -mvPosition.z);
                                 gl_Position = projectionMatrix * mvPosition;
@@ -2247,21 +2599,14 @@
                                 vColor = aColor;
                                 float wave = 0.5 + 0.5 * sin(aProg * 16.0 - uTime * 2.0 + aPhase * 0.4);
                                 float twinkle = 0.62 + 0.38 * sin(uTime * 2.2 + aPhase);
-                                vGlow = (0.52 + 0.48 * wave) * twinkle * (1.0 + uBeat * 0.42 * uExplode);
+                                vGlow = (0.52 + 0.48 * wave) * twinkle;
 
                                 vec3 basePos = position;
                                 basePos.y += sin(uTime * 1.6 + aPhase) * 0.035;
 
                                 vec3 mixedPos = mix(basePos, aGalaxyPos + uHandPos, uExplode);
-
-                                // 香槟金星尘随音乐节拍更轻快地上下跃动
-                                float rDist = length(aGalaxyPos.xz);
-                                float musicWave = sin(rDist * 1.25 - uTime * 5.6 + aPhase * 0.55);
-                                float bounce = (0.42 + 0.58 * abs(musicWave)) * (0.55 + 0.45 * uPitch) * uBeat * uExplode * 0.92;
-                                mixedPos.y += bounce * (musicWave >= 0.0 ? 1.0 : -0.4);
-
                                 vec4 mvPosition = modelViewMatrix * vec4(mixedPos, 1.0);
-                                gl_PointSize = aSize * (0.9 + 0.24 * wave + uBeat * 0.22 * uExplode) * uPixelRatio * (68.0 / -mvPosition.z);
+                                gl_PointSize = aSize * (0.9 + 0.24 * wave) * uPixelRatio * (68.0 / -mvPosition.z);
                                 gl_Position = projectionMatrix * mvPosition;
                             }
                         `,
@@ -2806,47 +3151,108 @@
                             [edgeMat, edgeMat, edgeMat, edgeMat, faceMat, faceMat]
                         );
                         g.add(photoCardMesh);
+                    } else if (giftType === 'video') {
+                        const c = document.createElement('canvas');
+                        c.width = 512;
+                        c.height = 360;
+                        const ctx = c.getContext('2d');
+                        const grad = ctx.createLinearGradient(0, 0, 512, 360);
+                        grad.addColorStop(0, '#101b30');
+                        grad.addColorStop(1, '#223552');
+                        ctx.fillStyle = grad;
+                        ctx.fillRect(0, 0, 512, 360);
+                        ctx.strokeStyle = '#ecc97d';
+                        ctx.lineWidth = 10;
+                        ctx.strokeRect(10, 10, 492, 340);
+                        ctx.fillStyle = 'rgba(236, 201, 125, 0.22)';
+                        ctx.beginPath();
+                        ctx.arc(256, 155, 58, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.fillStyle = '#fff5dc';
+                        ctx.beginPath();
+                        ctx.moveTo(238, 126);
+                        ctx.lineTo(290, 155);
+                        ctx.lineTo(238, 184);
+                        ctx.closePath();
+                        ctx.fill();
+                        ctx.textAlign = 'center';
+                        ctx.fillStyle = '#f2d9a2';
+                        ctx.font = '600 22px "Songti SC", "PingFang SC", serif';
+                        ctx.fillText('专属惊喜视频', 256, 258);
+                        ctx.font = '14px monospace';
+                        ctx.fillStyle = 'rgba(242, 217, 162, 0.72)';
+                        ctx.fillText('✦ SPECIAL VIDEO GIFT ✦', 256, 296);
+
+                        const tex = new THREE.CanvasTexture(c);
+                        tex.needsUpdate = true;
+                        const edgeMat = new THREE.MeshStandardMaterial({ color: 0xe6c47e, metalness: 0.78, roughness: 0.22 });
+                        const faceMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.3, metalness: 0.08, emissive: 0x1a140c, emissiveIntensity: 0.25 });
+                        const mesh = new THREE.Mesh(
+                            new THREE.BoxGeometry(0.50, 0.36, 0.024),
+                            [edgeMat, edgeMat, edgeMat, edgeMat, faceMat, faceMat]
+                        );
+                        g.add(mesh);
                     } else {
-                        // 默认：圣诞平安果（apple）
-                        const appleMat = new THREE.MeshPhysicalMaterial({
-                            color: 0xd91c2b,
-                            emissive: 0x4a060b,
-                            emissiveIntensity: 0.28,
-                            roughness: 0.16,
-                            metalness: 0.05,
-                            clearcoat: 1.0,
-                            clearcoatRoughness: 0.08
-                        });
-                        const appleProfile = [
-                            new THREE.Vector2(0.0, -0.17),
-                            new THREE.Vector2(0.08, -0.20),
-                            new THREE.Vector2(0.17, -0.15),
-                            new THREE.Vector2(0.22, -0.02),
-                            new THREE.Vector2(0.21, 0.12),
-                            new THREE.Vector2(0.13, 0.20),
-                            new THREE.Vector2(0.04, 0.17),
-                            new THREE.Vector2(0.0, 0.14)
-                        ];
-                        const appleBody = new THREE.Mesh(new THREE.LatheGeometry(appleProfile, 26), appleMat);
-                        g.add(appleBody);
+                        // 默认：专属照片卡（photo）
+                        const c = document.createElement('canvas');
+                        c.width = 512;
+                        c.height = 400;
+                        const ctx = c.getContext('2d');
+                        const tex = new THREE.CanvasTexture(c);
 
-                        const stemMat = new THREE.MeshStandardMaterial({ color: 0x5c3618, roughness: 0.7 });
-                        const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.018, 0.13, 8), stemMat);
-                        stem.position.set(0.015, 0.21, 0);
-                        stem.rotation.z = -0.22;
-                        g.add(stem);
-
-                        const leafMat = new THREE.MeshStandardMaterial({
-                            color: 0x34a84f,
-                            emissive: 0x0d3817,
-                            emissiveIntensity: 0.25,
-                            roughness: 0.35
-                        });
-                        const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.065, 10, 10), leafMat);
-                        leaf.scale.set(1.45, 0.35, 0.75);
-                        leaf.position.set(0.09, 0.22, 0.02);
-                        leaf.rotation.z = 0.42;
-                        g.add(leaf);
+                        const drawPhotoCard = (loadedImg) => {
+                            ctx.fillStyle = '#fffdf7';
+                            ctx.fillRect(0, 0, 512, 400);
+                            ctx.strokeStyle = '#f3cb63';
+                            ctx.lineWidth = 10;
+                            ctx.strokeRect(5, 5, 502, 390);
+                            const padX = 24, padY = 24, boxW = 464, boxH = 318;
+                            if (loadedImg) {
+                                ctx.save();
+                                ctx.beginPath();
+                                ctx.rect(padX, padY, boxW, boxH);
+                                ctx.clip();
+                                const scale = Math.max(boxW / loadedImg.width, boxH / loadedImg.height);
+                                const dw = loadedImg.width * scale;
+                                const dh = loadedImg.height * scale;
+                                ctx.drawImage(loadedImg, padX + (boxW - dw) * 0.5, padY + (boxH - dh) * 0.5, dw, dh);
+                                ctx.restore();
+                            } else {
+                                const grad = ctx.createLinearGradient(padX, padY, padX + boxW, padY + boxH);
+                                grad.addColorStop(0, '#1e162e');
+                                grad.addColorStop(1, '#4c2238');
+                                ctx.fillStyle = grad;
+                                ctx.fillRect(padX, padY, boxW, boxH);
+                                ctx.textAlign = 'center';
+                                ctx.textBaseline = 'middle';
+                                ctx.font = '76px sans-serif';
+                                ctx.fillText('🎁', 256, 154);
+                                ctx.fillStyle = '#ffe9a8';
+                                ctx.font = '600 24px "Songti SC", "PingFang SC", serif';
+                                ctx.fillText('在制作贺卡中上传惊喜照片', 256, 246);
+                            }
+                            ctx.textAlign = 'center';
+                            ctx.textBaseline = 'middle';
+                            ctx.fillStyle = '#8a682a';
+                            ctx.font = 'bold 16px monospace';
+                            ctx.fillText('✦ SPECIAL GIFT PHOTO ✦', 256, 368);
+                            tex.needsUpdate = true;
+                        };
+                        if (customPhotoSrc) {
+                            const img = new Image();
+                            img.crossOrigin = 'anonymous';
+                            img.onload = () => drawPhotoCard(img);
+                            img.onerror = () => drawPhotoCard(null);
+                            img.src = customPhotoSrc;
+                        } else {
+                            drawPhotoCard(null);
+                        }
+                        const edgeMat = new THREE.MeshStandardMaterial({ color: 0xf5cb69, metalness: 0.78, roughness: 0.22 });
+                        const faceMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.34, metalness: 0.06, emissive: 0x221b12, emissiveIntensity: 0.22 });
+                        g.add(new THREE.Mesh(
+                            new THREE.BoxGeometry(0.48, 0.38, 0.024),
+                            [edgeMat, edgeMat, edgeMat, edgeMat, faceMat, faceMat]
+                        ));
                     }
 
                     return g;
@@ -3025,9 +3431,9 @@
                         const treePos = new THREE.Vector3(Math.cos(ang) * r, CONFIG.treeBottomY - 0.95, Math.sin(ang) * r);
                         mesh.rotation.y = ang + 0.4;
 
-                        // 与 12 张照片均匀交错组成屏幕正中间的宽敞环形轨道（第 2、7、12 位）
-                        const orbitSlot = i * 5 + 2;
-                        const gAng = (orbitSlot / 15) * Math.PI * 2;
+                        // 与 9 张照片均匀交错组成 12 位星河环形轨道（第 3、7、11 位）
+                        const orbitSlot = i * 4 + 3;
+                        const gAng = (orbitSlot / 12) * Math.PI * 2;
                         const gR = 8.2;
                         const galaxyPos = new THREE.Vector3(
                             Math.cos(gAng) * gR,
@@ -3047,6 +3453,7 @@
                             mesh,
                             treePos,
                             galaxyPos,
+                            orbitSlot,
                             spinSpeed: 0.35,
                             phase: Math.random() * Math.PI * 2,
                             type: 'gift',
@@ -3054,6 +3461,7 @@
                             giftType: cfg.giftType,
                             message: cfg.message,
                             unwrapProgress: 0,
+                            videoOpened: false,
                             chimePlayed: false
                         };
                         ornamentItems.push(itemObj);
@@ -3063,7 +3471,7 @@
                 populateOrnaments();
 
                 /* =========================================================================
-                   6. 12 张 3D 拍立得回忆照片
+                   6. 9 张 3D 拍立得回忆照片（与 3 个礼盒共同组成 12 位星河环形轨道）
                    ========================================================================= */
                 const photoObjects = [];
                 const clickablePhotoMeshes = [];
@@ -3134,7 +3542,7 @@
                             mat.needsUpdate = true;
                         });
 
-                        const h = 0.14 + (i / (count - 1)) * 0.72;
+                        const h = 0.14 + (i / Math.max(1, count - 1)) * 0.72;
                         const ang = i * 2.25 + 0.55;
                         const r = CONFIG.treeBaseRadius * Math.pow(1.0 - h * 0.90, 0.90) + 0.55;
                         const treePos = new THREE.Vector3(
@@ -3143,9 +3551,9 @@
                             Math.sin(ang) * r
                         );
 
-                        // 与 3 个礼盒在屏幕正中间均匀组成宽敞的环形轨道，旋转时轮流上前展示
-                        const orbitSlot = i + Math.floor((i + 2) / 4);
-                        const gAng = (orbitSlot / 15) * Math.PI * 2;
+                        // 与 3 个礼盒共同组成 12 位环形轨道（0,1,2, 4,5,6, 8,9,10）
+                        const orbitSlot = i + Math.floor(i / 3);
+                        const gAng = (orbitSlot / 12) * Math.PI * 2;
                         const gR = 8.2;
                         const galaxyPos = new THREE.Vector3(
                             Math.cos(gAng) * gR,
@@ -3161,6 +3569,7 @@
                             mesh,
                             mat,
                             memoryIndex: i,
+                            orbitSlot,
                             treePos,
                             galaxyPos,
                             phase: i * 0.7
@@ -3169,6 +3578,167 @@
                     });
                 }
                 createPhotoCards();
+
+                /* =========================================================================
+                   6.5 礼盒视频 3D 浮空画框（点开后飞向星河中央持续循环播放；聚回树时缩小停在树顶星旁）
+                   ========================================================================= */
+                const giftVideoEl = document.createElement('video');
+                giftVideoEl.playsInline = true;
+                giftVideoEl.setAttribute('playsinline', '');
+                giftVideoEl.setAttribute('webkit-playsinline', '');
+                giftVideoEl.loop = true;
+                giftVideoEl.crossOrigin = 'anonymous';
+                giftVideoEl.preload = 'auto';
+                giftVideoEl.style.cssText = 'position:fixed;width:2px;height:2px;opacity:0.001;pointer-events:none;left:-9999px;top:-9999px;';
+                document.body.appendChild(giftVideoEl);
+
+                const videoFrameRig = (() => {
+                    const group = new THREE.Group();
+                    group.visible = false;
+
+                    const bezelMat = new THREE.MeshStandardMaterial({
+                        color: 0xe6c47e,
+                        metalness: 0.78,
+                        roughness: 0.24,
+                        emissive: 0x3a2810,
+                        emissiveIntensity: 0.22
+                    });
+                    const backMat = new THREE.MeshStandardMaterial({
+                        color: 0x101829,
+                        roughness: 0.65,
+                        metalness: 0.15
+                    });
+                    const bezelMesh = new THREE.Mesh(new THREE.BoxGeometry(4.56, 2.74, 0.08), [
+                        bezelMat, bezelMat, bezelMat, bezelMat, backMat, backMat
+                    ]);
+                    bezelMesh.position.z = -0.045;
+                    group.add(bezelMesh);
+
+                    const videoTex = new THREE.VideoTexture(giftVideoEl);
+                    videoTex.minFilter = THREE.LinearFilter;
+                    videoTex.magFilter = THREE.LinearFilter;
+                    videoTex.format = THREE.RGBFormat;
+
+                    const screenMat = new THREE.MeshBasicMaterial({
+                        map: videoTex,
+                        color: 0xffffff,
+                        toneMapped: false
+                    });
+                    const screenMesh = new THREE.Mesh(new THREE.PlaneGeometry(4.36, 2.54), screenMat);
+                    screenMesh.position.z = 0.005;
+                    screenMesh.userData.isVideoScreen = true;
+                    group.add(screenMesh);
+
+                    // 柔和香槟金外晕光
+                    const glowC = document.createElement('canvas');
+                    glowC.width = 128; glowC.height = 128;
+                    const gctx = glowC.getContext('2d');
+                    const gg = gctx.createRadialGradient(64, 64, 14, 64, 64, 64);
+                    gg.addColorStop(0, 'rgba(246, 224, 174, 0.36)');
+                    gg.addColorStop(0.55, 'rgba(230, 194, 122, 0.12)');
+                    gg.addColorStop(1, 'rgba(230, 194, 122, 0)');
+                    gctx.fillStyle = gg;
+                    gctx.fillRect(0, 0, 128, 128);
+                    const halo = new THREE.Sprite(new THREE.SpriteMaterial({
+                        map: new THREE.CanvasTexture(glowC),
+                        transparent: true,
+                        blending: THREE.AdditiveBlending,
+                        depthWrite: false
+                    }));
+                    halo.scale.set(6.8, 4.6, 1);
+                    halo.position.z = -0.15;
+                    group.add(halo);
+
+                    scene.add(group);
+
+                    function fitAspect(vw, vh) {
+                        if (!vw || !vh) return;
+                        const aspect = vw / vh;
+                        let w = 4.4;
+                        let h = w / aspect;
+                        if (h > 3.55) {
+                            h = 3.55;
+                            w = h * aspect;
+                        }
+                        if (w < 2.2) {
+                            w = 2.2;
+                            h = w / aspect;
+                        }
+                        screenMesh.geometry.dispose();
+                        screenMesh.geometry = new THREE.PlaneGeometry(w, h);
+                        bezelMesh.geometry.dispose();
+                        bezelMesh.geometry = new THREE.BoxGeometry(w + 0.18, h + 0.18, 0.08);
+                        halo.scale.set(w * 1.55, h * 1.65, 1);
+                    }
+
+                    giftVideoEl.addEventListener('loadedmetadata', () => {
+                        fitAspect(giftVideoEl.videoWidth, giftVideoEl.videoHeight);
+                    });
+
+                    return {
+                        group,
+                        screenMesh,
+                        videoTex,
+                        fitAspect,
+                        startPos: new THREE.Vector3(),
+                        galaxyTarget: new THREE.Vector3(0, 1.05, 2.2),
+                        treeTarget: new THREE.Vector3(),
+                        curTarget: new THREE.Vector3()
+                    };
+                })();
+
+                function openVideoGift(giftIdx) {
+                    const gift = giftObjects[giftIdx];
+                    const cfg = GIFT_CONFIGS[giftIdx];
+                    if (!gift || !cfg || !cfg.videoUrl) {
+                        showToast('🎬 还没有为这个礼盒上传视频哦，点击右上角「制作贺卡」添加');
+                        return;
+                    }
+                    const alreadyOpen = Boolean(state.activeVideoGift && state.activeVideoGift.giftIndex === giftIdx);
+                    gift.videoOpened = true;
+
+                    if (giftVideoEl.src !== cfg.videoUrl) {
+                        giftVideoEl.src = cfg.videoUrl;
+                        giftVideoEl.load();
+                    }
+
+                    const startWorld = new THREE.Vector3();
+                    gift.mesh.getWorldPosition(startWorld);
+                    if (!alreadyOpen) {
+                        videoFrameRig.startPos.copy(startWorld);
+                        videoFrameRig.group.position.copy(startWorld);
+                        videoFrameRig.group.scale.setScalar(0.12);
+                        videoFrameRig.group.visible = true;
+                        state.activeVideoGift = {
+                            giftIndex: giftIdx,
+                            launchProgress: 0
+                        };
+                        wishEffects.triggerBurst(startWorld, false);
+                    }
+
+                    // 尝试有声播放，若被浏览器自动播放策略拦截则静音启动并提示轻点开启声音
+                    giftVideoEl.muted = false;
+                    const playPromise = giftVideoEl.play();
+                    if (playPromise && typeof playPromise.then === 'function') {
+                        playPromise.then(() => {
+                            MusicEngine.setDucking(true);
+                        }).catch(() => {
+                            giftVideoEl.muted = true;
+                            giftVideoEl.play().catch(() => {});
+                            MusicEngine.setDucking(true);
+                            showToast('🎬 视频已在星河中央播放，轻点画面开启视频声音', 3200);
+                        });
+                    } else {
+                        MusicEngine.setDucking(true);
+                    }
+
+                    if (gift.message) {
+                        HandwritingController.start(gift.message, state.signature);
+                    }
+                    if (!alreadyOpen) {
+                        showToast('🎬 惊喜视频已飞入星河中央持续播放 · 点击画面可切换静音', 3200);
+                    }
+                }
 
                 /* =========================================================================
                    7. 清晰深黑夜空流星系统
@@ -3284,20 +3854,23 @@
 
                     function createCloudPuffTex() {
                         const c = document.createElement('canvas');
-                        c.width = 128; c.height = 128;
+                        c.width = 160; c.height = 160;
                         const ctx = c.getContext('2d');
-                        ctx.clearRect(0, 0, 128, 128);
+                        ctx.clearRect(0, 0, 160, 160);
                         const lobes = [
-                            [64, 64, 46, 0.56],
-                            [46, 60, 34, 0.42],
-                            [82, 62, 34, 0.42],
-                            [60, 48, 30, 0.38],
-                            [72, 76, 30, 0.34]
+                            [80, 80, 62, 0.42],
+                            [52, 78, 44, 0.34],
+                            [108, 76, 44, 0.34],
+                            [72, 60, 38, 0.30],
+                            [92, 94, 38, 0.28],
+                            [38, 86, 28, 0.22],
+                            [122, 84, 28, 0.22]
                         ];
                         lobes.forEach(([x, y, r, a]) => {
                             const g = ctx.createRadialGradient(x, y, 2, x, y, r);
                             g.addColorStop(0.0, `rgba(255,255,255,${a})`);
-                            g.addColorStop(0.5, `rgba(255,255,255,${a * 0.48})`);
+                            g.addColorStop(0.45, `rgba(255,252,246,${a * 0.52})`);
+                            g.addColorStop(0.78, `rgba(255,248,236,${a * 0.16})`);
                             g.addColorStop(1.0, 'rgba(255,255,255,0)');
                             ctx.fillStyle = g;
                             ctx.beginPath();
@@ -3309,13 +3882,13 @@
                     const cloudTex = createCloudPuffTex();
 
                     const RAINBOW_CLOUD_COLORS = [
-                        new THREE.Color('#f48aa8'),
-                        new THREE.Color('#f7b278'),
-                        new THREE.Color('#f7de8b'),
-                        new THREE.Color('#78d8bf'),
-                        new THREE.Color('#7cc2f5'),
-                        new THREE.Color('#b59cf5'),
-                        new THREE.Color('#ed9cd2')
+                        new THREE.Color('#f7a8c4'),
+                        new THREE.Color('#fac999'),
+                        new THREE.Color('#fae5a2'),
+                        new THREE.Color('#9ce6d4'),
+                        new THREE.Color('#95d0fa'),
+                        new THREE.Color('#c7b0fa'),
+                        new THREE.Color('#f5b2dd')
                     ];
 
                     function sampleRainbowColor(t) {
@@ -3378,7 +3951,7 @@
                     }
 
                     function triggerAuspiciousClouds(origin, centerY, planeZ, maxWorldW, maxWorldH) {
-                        const count = 135;
+                        const count = 155;
                         const pos = new Float32Array(count * 3);
                         const starts = new Float32Array(count * 3);
                         const targets = new Float32Array(count * 3);
@@ -3388,8 +3961,9 @@
                         const rots = new Float32Array(count);
                         const alphas = new Float32Array(count);
 
-                        const spanX = Math.max(9.6, maxWorldW * 1.18);
-                        const spanY = Math.max(3.6, maxWorldH * 1.35);
+                        const spanX = Math.max(10.8, maxWorldW * 1.28);
+                        const spanY = Math.max(3.8, maxWorldH * 1.42);
+                        const goldTint = new THREE.Color('#fff1cc');
 
                         for (let i = 0; i < count; i++) {
                             const u = i / (count - 1);
@@ -3397,49 +3971,53 @@
                             let tx, ty, tz, colorT;
 
                             if (layer === 0) {
+                                // 上层飘逸虹云带
                                 const arcT = (Math.random() - 0.5) * 2.0;
-                                tx = arcT * spanX * 0.62;
-                                const arch = Math.cos(arcT * Math.PI * 0.55) * spanY * 0.62;
-                                const wave = Math.sin(arcT * Math.PI * 2.5) * 0.45;
-                                ty = centerY + arch + wave + (Math.random() - 0.5) * 1.15;
-                                tz = planeZ - 2.1 - Math.random() * 1.4;
+                                tx = arcT * spanX * 0.64;
+                                const arch = Math.cos(arcT * Math.PI * 0.52) * spanY * 0.56;
+                                const wave = Math.sin(arcT * Math.PI * 2.2) * 0.42;
+                                ty = centerY + arch + wave + (Math.random() - 0.5) * 1.05;
+                                tz = planeZ - 2.2 - Math.random() * 1.5;
                                 colorT = (arcT + 1) * 0.5;
-                                sizes[i] = 2.6 + Math.random() * 2.4;
-                                alphas[i] = 0.36 + Math.random() * 0.18;
+                                sizes[i] = 3.2 + Math.random() * 2.8;
+                                alphas[i] = 0.28 + Math.random() * 0.16;
                             } else if (layer === 1) {
+                                // 下层承托祥云
                                 const arcT = (Math.random() - 0.5) * 2.0;
-                                tx = arcT * spanX * 0.68;
-                                const cradle = -Math.cos(arcT * Math.PI * 0.45) * spanY * 0.48;
-                                ty = centerY + cradle + (Math.random() - 0.5) * 1.1;
-                                tz = planeZ - 2.4 - Math.random() * 1.3;
+                                tx = arcT * spanX * 0.70;
+                                const cradle = -Math.cos(arcT * Math.PI * 0.48) * spanY * 0.46;
+                                ty = centerY + cradle + (Math.random() - 0.5) * 1.0;
+                                tz = planeZ - 2.5 - Math.random() * 1.4;
                                 colorT = (arcT + 1) * 0.5 + (Math.random() - 0.5) * 0.08;
-                                sizes[i] = 2.4 + Math.random() * 2.2;
-                                alphas[i] = 0.32 + Math.random() * 0.16;
+                                sizes[i] = 3.0 + Math.random() * 2.6;
+                                alphas[i] = 0.26 + Math.random() * 0.15;
                             } else {
-                                const ang = u * Math.PI * 2 + (Math.random() - 0.5) * 0.4;
-                                const radX = spanX * (0.48 + Math.random() * 0.34);
-                                const radY = spanY * (0.45 + Math.random() * 0.42);
+                                // 柔和外围流云光晕
+                                const ang = u * Math.PI * 2 + (Math.random() - 0.5) * 0.35;
+                                const radX = spanX * (0.44 + Math.random() * 0.36);
+                                const radY = spanY * (0.42 + Math.random() * 0.40);
                                 tx = Math.cos(ang) * radX;
                                 ty = centerY + Math.sin(ang) * radY;
-                                tz = planeZ - 2.8 - Math.random() * 1.6;
+                                tz = planeZ - 2.9 - Math.random() * 1.7;
                                 colorT = (Math.cos(ang) + 1) * 0.5;
-                                sizes[i] = 2.9 + Math.random() * 2.6;
-                                alphas[i] = 0.28 + Math.random() * 0.14;
+                                sizes[i] = 3.5 + Math.random() * 3.0;
+                                alphas[i] = 0.22 + Math.random() * 0.12;
                             }
 
-                            const sx = origin.x + (Math.random() - 0.5) * 0.5;
-                            const sy = origin.y + (Math.random() - 0.5) * 0.5;
+                            const sx = origin.x + (Math.random() - 0.5) * 0.4;
+                            const sy = origin.y + (Math.random() - 0.5) * 0.4;
                             const sz = origin.z - 0.8;
 
                             pos[i * 3] = sx; pos[i * 3 + 1] = sy; pos[i * 3 + 2] = sz;
                             starts[i * 3] = sx; starts[i * 3 + 1] = sy; starts[i * 3 + 2] = sz;
                             targets[i * 3] = tx; targets[i * 3 + 1] = ty; targets[i * 3 + 2] = tz;
 
-                            drifts[i * 3] = (tx / Math.max(1, spanX)) * (1.2 + Math.random() * 0.9);
-                            drifts[i * 3 + 1] = 0.25 + Math.random() * 0.48;
-                            drifts[i * 3 + 2] = -0.25 + (Math.random() - 0.5) * 0.4;
+                            drifts[i * 3] = (tx / Math.max(1, spanX)) * (0.75 + Math.random() * 0.65);
+                            drifts[i * 3 + 1] = 0.16 + Math.random() * 0.32;
+                            drifts[i * 3 + 2] = -0.18 + (Math.random() - 0.5) * 0.3;
 
                             const c = sampleRainbowColor(colorT);
+                            c.lerp(goldTint, 0.16 + Math.random() * 0.14);
                             col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
                             rots[i] = Math.random() * Math.PI * 2;
                         }
@@ -3472,10 +4050,10 @@
                                 varying float vAlpha;
                                 void main() {
                                     vColor = aColor;
-                                    vRot = aRot + uTime * 0.18;
+                                    vRot = aRot + uTime * 0.11;
                                     vAlpha = aAlpha;
                                     vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
-                                    gl_PointSize = aSize * uExpand * uPixelRatio * (260.0 / -mvPosition.z);
+                                    gl_PointSize = aSize * uExpand * uPixelRatio * (270.0 / -mvPosition.z);
                                     gl_Position = projectionMatrix * mvPosition;
                                 }
                             `,
@@ -3492,7 +4070,10 @@
                                     vec2 ruv = mat2(c, -s, s, c) * uv + 0.5;
                                     vec4 tex = texture2D(uMap, ruv);
                                     if (tex.a < 0.01) discard;
-                                    gl_FragColor = vec4(vColor, tex.a * vAlpha * uOpacity);
+                                    // 香槟金云缘高光，让祥云更通透柔美
+                                    float goldRim = smoothstep(0.18, 0.58, tex.a) * (1.0 - smoothstep(0.55, 0.85, tex.a));
+                                    vec3 col = mix(vColor, vec3(1.0, 0.95, 0.82), goldRim * 0.42 + tex.a * 0.15);
+                                    gl_FragColor = vec4(col, tex.a * vAlpha * uOpacity);
                                 }
                             `,
                             transparent: true,
@@ -3512,7 +4093,7 @@
                             drifts,
                             count,
                             life: 0,
-                            lifeMax: 6.4
+                            lifeMax: 6.8
                         });
                     }
 
@@ -3582,99 +4163,80 @@
                         });
                     }
 
-                    function sampleWishTextPoints(rawText) {
-                        const clean = (rawText || 'Merry Christmas!').trim().slice(0, 48) || 'Merry Christmas!';
-                        let lines = [clean];
-                        if (clean.length > 11) {
-                            const mid = Math.ceil(clean.length / 2);
-                            let splitIdx = -1;
-                            for (let d = 0; d <= 5; d++) {
-                                if (mid + d < clean.length && /[\s，。！？、,.!?]/.test(clean[mid + d])) {
-                                    splitIdx = mid + d + 1;
-                                    break;
-                                }
-                                if (mid - d > 2 && /[\s，。！？、,.!?]/.test(clean[mid - d])) {
-                                    splitIdx = mid - d + 1;
-                                    break;
-                                }
-                            }
-                            if (splitIdx < 2 || splitIdx >= clean.length - 1) splitIdx = mid;
-                            lines = [clean.slice(0, splitIdx).trim(), clean.slice(splitIdx).trim()].filter(Boolean);
+                    const WishHandwriting = (() => {
+                        const overlay = document.getElementById('wish-handwriting-overlay');
+                        const lineEl = document.getElementById('wish-hw-line');
+                        const subEl = document.getElementById('wish-hw-sub');
+                        let timers = [];
+
+                        function clear() {
+                            timers.forEach((id) => clearTimeout(id));
+                            timers = [];
                         }
 
-                        const cw = 1024;
-                        const ch = lines.length > 1 ? 360 : 240;
-                        const c = document.createElement('canvas');
-                        c.width = cw;
-                        c.height = ch;
-                        const ctx = c.getContext('2d');
-                        ctx.clearRect(0, 0, cw, ch);
+                        function show(rawText) {
+                            clear();
+                            const clean = (rawText || 'Merry Christmas!').trim().slice(0, 48) || 'Merry Christmas!';
+                            lineEl.innerHTML = '';
+                            subEl.classList.remove('show');
+                            overlay.classList.remove('fading');
+                            overlay.classList.add('active');
 
-                        const maxChars = Math.max(...lines.map((l) => l.length));
-                        const fontSize = lines.length > 1
-                            ? Math.max(50, Math.min(88, Math.floor(860 / Math.max(4, maxChars * 0.96))))
-                            : Math.max(54, Math.min(116, Math.floor(880 / Math.max(4, maxChars * 0.96))));
+                            const chars = Array.from(clean);
+                            const spans = [];
+                            chars.forEach((ch) => {
+                                const sp = document.createElement('span');
+                                sp.className = 'wish-hw-char';
+                                sp.textContent = ch === ' ' ? '\u00A0' : ch;
+                                lineEl.appendChild(sp);
+                                spans.push(sp);
+                            });
 
-                        ctx.fillStyle = '#ffffff';
-                        ctx.textAlign = 'center';
-                        ctx.textBaseline = 'middle';
-                        ctx.font = `700 ${fontSize}px "PingFang SC", "Microsoft YaHei", "Songti SC", Georgia, sans-serif`;
+                            const nib = document.createElement('span');
+                            nib.className = 'wish-hw-nib';
+                            nib.textContent = '✦';
+                            lineEl.insertBefore(nib, spans[0] || null);
 
-                        if (lines.length === 1) {
-                            ctx.fillText(lines[0], cw * 0.5, ch * 0.5);
-                        } else {
-                            const lineGap = fontSize * 1.28;
-                            ctx.fillText(lines[0], cw * 0.5, ch * 0.5 - lineGap * 0.5);
-                            ctx.fillText(lines[1], cw * 0.5, ch * 0.5 + lineGap * 0.5);
+                            // 烟花绽开 240ms 后落笔逐字手写呈现
+                            let delay = 240;
+                            const baseStep = chars.length > 16 ? 95 : 135;
+                            spans.forEach((sp, idx) => {
+                                const ch = chars[idx];
+                                const step = /[，。！？、,.!?]/.test(ch) ? baseStep + 110 : baseStep;
+                                timers.push(setTimeout(() => {
+                                    sp.classList.add('written');
+                                    if (sp.nextSibling) {
+                                        lineEl.insertBefore(nib, sp.nextSibling);
+                                    } else {
+                                        lineEl.appendChild(nib);
+                                    }
+                                }, delay));
+                                delay += step;
+                            });
+
+                            timers.push(setTimeout(() => {
+                                nib.style.opacity = '0';
+                                subEl.classList.add('show');
+                            }, delay + 180));
+
+                            const holdEnd = Math.max(4600, delay + 2600);
+                            timers.push(setTimeout(() => {
+                                overlay.classList.add('fading');
+                            }, holdEnd));
+
+                            timers.push(setTimeout(() => {
+                                overlay.classList.remove('active', 'fading');
+                                subEl.classList.remove('show');
+                            }, holdEnd + 1100));
                         }
 
-                        const data = ctx.getImageData(0, 0, cw, ch).data;
-                        const step = 3;
-                        let rawPts = [];
-                        for (let y = 0; y < ch; y += step) {
-                            for (let x = 0; x < cw; x += step) {
-                                if (data[(y * cw + x) * 4 + 3] > 118) {
-                                    rawPts.push([x, y]);
-                                }
-                            }
-                        }
-
-                        if (rawPts.length === 0) {
-                            for (let k = 0; k < 60; k++) {
-                                const a = (k / 60) * Math.PI * 2;
-                                rawPts.push([cw * 0.5 + Math.cos(a) * 80, ch * 0.5 + Math.sin(a) * 80]);
-                            }
-                        }
-
-                        const maxPts = 2700;
-                        if (rawPts.length > maxPts) {
-                            const picked = [];
-                            const stride = rawPts.length / maxPts;
-                            for (let i = 0; i < maxPts; i++) {
-                                picked.push(rawPts[Math.floor(i * stride)]);
-                            }
-                            rawPts = picked;
-                        }
-
-                        let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-                        for (let i = 0; i < rawPts.length; i++) {
-                            const px = rawPts[i][0];
-                            const py = rawPts[i][1];
-                            if (px < minX) minX = px;
-                            if (px > maxX) maxX = px;
-                            if (py < minY) minY = py;
-                            if (py > maxY) maxY = py;
-                        }
-
-                        return { rawPts, minX, maxX, minY, maxY };
-                    }
+                        return { show, clear };
+                    })();
 
                     function triggerTextFirework(origin, text) {
-                        const sampled = sampleWishTextPoints(text);
-                        const { rawPts, minX, maxX, minY, maxY } = sampled;
-                        const textCount = rawPts.length;
-                        const sparkleCount = 260;
-                        const total = textCount + sparkleCount;
+                        const sparkleCount = 240;
+                        const textCount = 0;
+                        const total = sparkleCount;
 
                         const aspect = window.innerWidth / Math.max(1, window.innerHeight);
                         const planeZ = 4.8;
@@ -3685,16 +4247,13 @@
 
                         const maxWorldW = Math.min(12.8, visW * 0.84);
                         const maxWorldH = Math.min(4.2, visH * 0.36);
-                        const boxW = Math.max(1, maxX - minX);
-                        const boxH = Math.max(1, maxY - minY);
-                        const scale = Math.min(maxWorldW / boxW, maxWorldH / boxH);
-                        const midX = (minX + maxX) * 0.5;
-                        const midY = (minY + maxY) * 0.5;
 
+                        // 烟花礼炮 + 七彩祥云 + 毛笔手写许愿文字
                         triggerAuspiciousClouds(origin, centerY, planeZ, maxWorldW, maxWorldH);
                         spawnStreakShell(new THREE.Vector3(0, centerY + 0.6, planeZ - 1.1), 110, 1.05, 0.0, 0.0);
                         spawnStreakShell(new THREE.Vector3(-Math.min(4.8, maxWorldW * 0.42), centerY + 1.1, planeZ - 1.6), 72, 0.82, 0.18, 0.33);
                         spawnStreakShell(new THREE.Vector3(Math.min(4.8, maxWorldW * 0.42), centerY + 0.9, planeZ - 1.6), 72, 0.82, 0.32, 0.66);
+                        WishHandwriting.show(text);
 
                         const pos = new Float32Array(total * 3);
                         const starts = new Float32Array(total * 3);
@@ -3705,9 +4264,7 @@
                         const phases = new Float32Array(total);
                         const isHalo = new Float32Array(total);
 
-                        const pearlWhite = new THREE.Color('#ffffff');
-                        const warmGold = new THREE.Color('#fff1b8');
-                        const brightGold = new THREE.Color('#ffd966');
+                        const pearlWhite = new THREE.Color('#fff9e6');
 
                         for (let i = 0; i < total; i++) {
                             const sx = origin.x + (Math.random() - 0.5) * 0.22;
@@ -3716,46 +4273,22 @@
                             pos[i * 3] = sx; pos[i * 3 + 1] = sy; pos[i * 3 + 2] = sz;
                             starts[i * 3] = sx; starts[i * 3 + 1] = sy; starts[i * 3 + 2] = sz;
 
-                            if (i < textCount) {
-                                const px = rawPts[i][0];
-                                const py = rawPts[i][1];
-                                targets[i * 3] = (px - midX) * scale + (Math.random() - 0.5) * 0.012;
-                                targets[i * 3 + 1] = centerY - (py - midY) * scale + (Math.random() - 0.5) * 0.012;
-                                targets[i * 3 + 2] = planeZ + (Math.random() - 0.5) * 0.12;
+                            const theta = Math.random() * Math.PI * 2;
+                            const radX = (maxWorldW * 0.55 + 1.4) * (0.55 + Math.random() * 0.65);
+                            const radY = (maxWorldH * 0.68 + 1.5) * (0.55 + Math.random() * 0.65);
+                            targets[i * 3] = Math.cos(theta) * radX;
+                            targets[i * 3 + 1] = centerY + Math.sin(theta) * radY;
+                            targets[i * 3 + 2] = planeZ - 0.8 + (Math.random() - 0.5) * 2.0;
 
-                                drifts[i * 3] = (Math.random() - 0.5) * 0.85;
-                                drifts[i * 3 + 1] = 0.18 + Math.random() * 0.38;
-                                drifts[i * 3 + 2] = (Math.random() - 0.5) * 0.55;
+                            drifts[i * 3] = Math.cos(theta) * (0.9 + Math.random() * 1.1);
+                            drifts[i * 3 + 1] = Math.sin(theta) * (0.6 + Math.random() * 0.8);
+                            drifts[i * 3 + 2] = (Math.random() - 0.5) * 0.9;
 
-                                const normY = (py - minY) / Math.max(1, boxH);
-                                const normX = (px - minX) / Math.max(1, boxW);
-                                const c = new THREE.Color().lerpColors(pearlWhite, warmGold, normY * 0.72);
-                                if (normY > 0.6) c.lerp(brightGold, (normY - 0.6) * 0.65);
-                                if (Math.random() < 0.12) {
-                                    c.lerp(sampleRainbowColor(normX), 0.32);
-                                }
-
-                                col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
-                                sizes[i] = 0.84 + Math.random() * 0.34;
-                                isHalo[i] = 0.0;
-                            } else {
-                                const theta = Math.random() * Math.PI * 2;
-                                const radX = (maxWorldW * 0.55 + 1.35) * (0.65 + Math.random() * 0.65);
-                                const radY = (maxWorldH * 0.68 + 1.45) * (0.65 + Math.random() * 0.65);
-                                targets[i * 3] = Math.cos(theta) * radX;
-                                targets[i * 3 + 1] = centerY + Math.sin(theta) * radY;
-                                targets[i * 3 + 2] = planeZ - 0.8 + (Math.random() - 0.5) * 2.0;
-
-                                drifts[i * 3] = Math.cos(theta) * (1.2 + Math.random() * 1.4);
-                                drifts[i * 3 + 1] = Math.sin(theta) * (0.8 + Math.random() * 1.0);
-                                drifts[i * 3 + 2] = (Math.random() - 0.5) * 1.1;
-
-                                const c = sampleRainbowColor((Math.cos(theta) + 1) * 0.5);
-                                c.lerp(pearlWhite, 0.32);
-                                col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
-                                sizes[i] = 0.72 + Math.random() * 0.78;
-                                isHalo[i] = 1.0;
-                            }
+                            const c = sampleRainbowColor((Math.cos(theta) + 1) * 0.5);
+                            c.lerp(pearlWhite, 0.38);
+                            col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
+                            sizes[i] = 0.72 + Math.random() * 0.85;
+                            isHalo[i] = 1.0;
                             phases[i] = Math.random() * Math.PI * 2;
                         }
 
@@ -3829,7 +4362,7 @@
                             textCount,
                             total,
                             life: 0,
-                            lifeMax: 6.5
+                            lifeMax: 6.8
                         });
                     }
 
@@ -4143,6 +4676,14 @@
 
                 function focusItem(type, index) {
                     if (state.modalOpen) closePhotoModal();
+                    if (type === 'gift') {
+                        const gift = giftObjects[index];
+                        if (gift && gift.giftType === 'video') {
+                            state.focusedItem = null;
+                            openVideoGift(index);
+                            return;
+                        }
+                    }
                     if (state.focusedItem && state.focusedItem.type === type && state.focusedItem.index === index) {
                         return;
                     }
@@ -4167,7 +4708,6 @@
                 }
 
                 function releaseFocusedItem() {
-                    if (!state.focusedItem) return;
                     state.focusedItem = null;
                     HandwritingController.stop();
                 }
@@ -4237,6 +4777,17 @@
                         pointerNDC.y = -(e.clientY / window.innerHeight) * 2 + 1;
                         raycaster.setFromCamera(pointerNDC, camera);
 
+                        if (videoFrameRig.group.visible) {
+                            const vidHits = raycaster.intersectObject(videoFrameRig.screenMesh, false);
+                            if (vidHits.length > 0) {
+                                giftVideoEl.muted = !giftVideoEl.muted;
+                                if (giftVideoEl.paused) giftVideoEl.play().catch(() => {});
+                                MusicEngine.setDucking(!giftVideoEl.muted);
+                                showToast(giftVideoEl.muted ? '🔇 视频已静音（背景音乐恢复）' : '🔊 视频声音已开启');
+                                return;
+                            }
+                        }
+
                         const photoHits = raycaster.intersectObjects(clickablePhotoMeshes, false);
                         if (photoHits.length > 0) {
                             focusItem('photo', photoHits[0].object.userData.memoryIndex);
@@ -4247,7 +4798,7 @@
                             focusItem('gift', giftHits[0].object.userData.giftIndex);
                             return;
                         }
-                        if (state.focusedItem) {
+                        if (state.focusedItem || document.getElementById('handwriting-overlay').classList.contains('active')) {
                             releaseFocusedItem();
                             return;
                         }
@@ -4291,7 +4842,50 @@
                     input.value = '';
                 });
 
-                const drawerEl = document.getElementById('custom-drawer');
+                const creatorModal = document.getElementById('creator-modal');
+                const creatorNextBtn = document.getElementById('creator-next-btn');
+                const creatorPrevBtn = document.getElementById('creator-prev-btn');
+                const stepperNodes = Array.from(document.querySelectorAll('#creator-stepper .step-node'));
+                const stepPanes = Array.from(document.querySelectorAll('.creator-step-pane'));
+                let creatorStep = 1;
+
+                function syncMiniCurtainPreview() {
+                    const t = document.getElementById('edit-title').value || '圣诞快乐';
+                    const s = document.getElementById('edit-sub').value || '';
+                    const sign = document.getElementById('edit-sign').value || '—— 你的朋友';
+                    document.getElementById('mini-curtain-title').textContent = t;
+                    document.getElementById('mini-curtain-sub').textContent = s;
+                    document.getElementById('mini-curtain-sign').textContent = sign;
+                }
+
+                function setCreatorStep(step) {
+                    creatorStep = Math.max(1, Math.min(4, step));
+                    stepperNodes.forEach((btn) => {
+                        const n = Number(btn.dataset.step);
+                        btn.classList.toggle('active', n === creatorStep);
+                        btn.classList.toggle('done', n < creatorStep);
+                    });
+                    stepPanes.forEach((pane) => {
+                        pane.classList.toggle('active', Number(pane.dataset.pane) === creatorStep);
+                    });
+                    const bodyEl = creatorModal.querySelector('.creator-body');
+                    if (bodyEl) bodyEl.scrollTop = 0;
+
+                    creatorPrevBtn.style.display = creatorStep > 1 ? 'block' : 'none';
+                    if (creatorStep === 1) {
+                        creatorNextBtn.textContent = '下一步：9 段回忆';
+                    } else if (creatorStep === 2) {
+                        creatorNextBtn.textContent = '下一步：3 个礼物';
+                    } else if (creatorStep === 3) {
+                        creatorNextBtn.textContent = '下一步：设置开启暗号';
+                    } else {
+                        creatorNextBtn.textContent = '✨ 生成专属私密贺卡';
+                    }
+                }
+
+                stepperNodes.forEach((btn) => {
+                    btn.addEventListener('click', () => setCreatorStep(Number(btn.dataset.step)));
+                });
 
                 function readImageFile(file, onLoaded) {
                     if (!file || !file.type || !file.type.startsWith('image/')) {
@@ -4324,6 +4918,36 @@
                     reader.readAsDataURL(file);
                 }
 
+                function readVideoFile(file, onLoaded) {
+                    if (!file || !file.type || !file.type.startsWith('video/')) {
+                        showToast('请选择视频文件（MP4 / MOV / WebM）');
+                        return;
+                    }
+                    const maxBytes = 20 * 1024 * 1024;
+                    if (file.size > maxBytes) {
+                        showToast('视频文件不能超过 20MB，请剪短或压缩后再上传');
+                        return;
+                    }
+                    const objUrl = URL.createObjectURL(file);
+                    const probe = document.createElement('video');
+                    probe.preload = 'metadata';
+                    probe.muted = true;
+                    probe.onloadedmetadata = () => {
+                        const dur = probe.duration || 0;
+                        if (dur > 31) {
+                            URL.revokeObjectURL(objUrl);
+                            showToast(`视频时长约 ${Math.round(dur)} 秒，超过 30 秒上限，请裁剪到 30 秒以内`);
+                            return;
+                        }
+                        onLoaded(objUrl, Math.round(dur), file);
+                    };
+                    probe.onerror = () => {
+                        URL.revokeObjectURL(objUrl);
+                        showToast('该视频格式浏览器无法播放，建议转为 MP4 后重试');
+                    };
+                    probe.src = objUrl;
+                }
+
                 function bindDropImage(targetEl, onFile) {
                     targetEl.addEventListener('dragover', (e) => {
                         e.preventDefault();
@@ -4343,12 +4967,17 @@
                 function renderGiftEditor() {
                     const list = document.getElementById('gift-editor-list');
                     list.innerHTML = '';
+                    const videoGiftIdx = GIFT_CONFIGS.findIndex((g) => g.giftType === 'video');
+
                     GIFT_CONFIGS.forEach((cfg, idx) => {
+                        const isVideo = cfg.giftType === 'video';
+                        const otherHasVideo = videoGiftIdx !== -1 && videoGiftIdx !== idx;
+
                         const card = document.createElement('div');
-                        card.className = 'gift-editor-item';
+                        card.className = 'gift-card' + (isVideo ? ' is-video' : '');
 
                         const head = document.createElement('div');
-                        head.className = 'gift-editor-head';
+                        head.className = 'gift-card-head';
 
                         const badge = document.createElement('span');
                         badge.className = 'gift-badge';
@@ -4359,93 +4988,139 @@
                         previewBtn.className = 'gift-preview-btn';
                         previewBtn.textContent = '👀 预览拆盒';
                         previewBtn.addEventListener('click', () => {
-                            drawerEl.classList.remove('open');
+                            creatorModal.classList.remove('open');
+                            if (state.targetExplode < 0.5) toggleGalaxyMode(1);
                             focusItem('gift', idx);
                         });
 
                         head.appendChild(badge);
                         head.appendChild(previewBtn);
 
-                        const row = document.createElement('div');
-                        row.className = 'gift-editor-row';
+                        // 分段切换：照片 | 视频（仅 1 个礼盒可选视频）
+                        const seg = document.createElement('div');
+                        seg.className = 'gift-seg';
 
-                        const sel = document.createElement('select');
-                        sel.className = 'field-select';
-                        GIFT_ITEM_OPTIONS.forEach((opt) => {
-                            const o = document.createElement('option');
-                            o.value = opt.value;
-                            o.textContent = opt.label;
-                            if (opt.value === cfg.giftType) o.selected = true;
-                            sel.appendChild(o);
+                        const btnPhoto = document.createElement('button');
+                        btnPhoto.type = 'button';
+                        btnPhoto.className = 'gift-seg-btn' + (!isVideo ? ' active' : '');
+                        btnPhoto.textContent = '🖼️ 照片';
+                        btnPhoto.addEventListener('click', () => {
+                            if (cfg.giftType === 'photo') return;
+                            setGiftContent(idx, 'photo', cfg.photoImg);
+                            renderGiftEditor();
                         });
 
-                        // 使用原生 <label> + 直接透明覆盖的 <input type="file">，避免程序化 click() 被拦截
-                        const photoRow = document.createElement('label');
-                        photoRow.className = 'gift-photo-row' + (cfg.giftType === 'photo' ? ' visible' : '');
-                        photoRow.title = '点击或拖拽本地图片上传';
+                        const btnVideo = document.createElement('button');
+                        btnVideo.type = 'button';
+                        btnVideo.className = 'gift-seg-btn' + (isVideo ? ' active' : '');
+                        btnVideo.disabled = otherHasVideo;
+                        btnVideo.textContent = otherHasVideo ? '🎬 视频（已被其他礼盒占用）' : '🎬 视频（星河中央播放）';
+                        btnVideo.addEventListener('click', () => {
+                            if (otherHasVideo || cfg.giftType === 'video') return;
+                            setGiftContent(idx, 'video', cfg.photoImg);
+                            renderGiftEditor();
+                        });
 
-                        const thumb = document.createElement('img');
-                        thumb.className = 'gift-photo-thumb';
-                        thumb.alt = `礼盒 #${idx + 1} 照片预览`;
-                        thumb.src = cfg.photoImg || createArtCardDataURL(['#2b1628', '#592338'], '🖼️', '待上传');
+                        seg.appendChild(btnPhoto);
+                        seg.appendChild(btnVideo);
 
-                        const uploadLabelText = document.createElement('span');
-                        uploadLabelText.className = 'gift-upload-btn';
-                        uploadLabelText.textContent = cfg.photoImg ? '🔄 更换礼物照片（可拖拽）' : '📤 上传礼盒惊喜照片（可拖拽）';
+                        // 上传区：照片或视频
+                        const uploadRow = document.createElement('label');
+                        uploadRow.className = 'gift-upload-row';
 
-                        const fileInput = document.createElement('input');
-                        fileInput.type = 'file';
-                        fileInput.accept = 'image/*';
-                        fileInput.className = 'native-file-overlay';
+                        if (!isVideo) {
+                            const thumb = document.createElement('img');
+                            thumb.className = 'gift-photo-thumb';
+                            thumb.alt = `礼盒 #${idx + 1} 照片预览`;
+                            thumb.src = cfg.photoImg || createArtCardDataURL(['#1e162e', '#4c2238'], '🎁', '礼盒照片');
 
-                        const applyGiftPhoto = (file) => {
-                            readImageFile(file, (dataUrl) => {
-                                cfg.photoImg = dataUrl;
-                                thumb.src = dataUrl;
-                                uploadLabelText.textContent = '🔄 更换礼物照片（可拖拽）';
-                                sel.value = 'photo';
-                                photoRow.classList.add('visible');
-                                setGiftContent(idx, 'photo', dataUrl);
-                                showToast(`🖼️ 礼盒 #${idx + 1} 已放入你的专属照片`);
+                            const txt = document.createElement('div');
+                            txt.className = 'gift-upload-text';
+                            txt.innerHTML = cfg.photoImg
+                                ? '已选择惊喜照片<small>点击或拖拽可更换</small>'
+                                : '上传礼盒惊喜照片<small>支持 JPG / PNG / WebP</small>';
+
+                            const fileInput = document.createElement('input');
+                            fileInput.type = 'file';
+                            fileInput.accept = 'image/*';
+                            fileInput.className = 'native-file-overlay';
+
+                            const applyPhoto = (file) => {
+                                readImageFile(file, (dataUrl) => {
+                                    cfg.photoImg = dataUrl;
+                                    setGiftContent(idx, 'photo', dataUrl);
+                                    renderGiftEditor();
+                                    showToast(`🖼️ 礼盒 #${idx + 1} 已放入你的专属照片`);
+                                });
+                            };
+                            fileInput.addEventListener('change', (ev) => {
+                                const file = ev.target.files && ev.target.files[0];
+                                if (file) applyPhoto(file);
+                                ev.target.value = '';
                             });
-                        };
+                            bindDropImage(uploadRow, applyPhoto);
 
-                        fileInput.addEventListener('change', (ev) => {
-                            const file = ev.target.files && ev.target.files[0];
-                            if (file) applyGiftPhoto(file);
-                            ev.target.value = '';
-                        });
-                        bindDropImage(photoRow, applyGiftPhoto);
+                            uploadRow.appendChild(thumb);
+                            uploadRow.appendChild(txt);
+                            uploadRow.appendChild(fileInput);
+                        } else {
+                            const vBadge = document.createElement('div');
+                            vBadge.className = 'gift-video-badge';
+                            vBadge.textContent = cfg.videoUrl ? '▶' : '🎬';
 
-                        photoRow.appendChild(thumb);
-                        photoRow.appendChild(uploadLabelText);
-                        photoRow.appendChild(fileInput);
+                            const txt = document.createElement('div');
+                            txt.className = 'gift-upload-text';
+                            if (cfg.videoUrl) {
+                                const durText = cfg.videoDuration ? `${cfg.videoDuration} 秒 · ` : '';
+                                txt.innerHTML = `已选惊喜视频<small>${durText}点开后将在星河中央持续播放 · 点击更换</small>`;
+                            } else {
+                                txt.innerHTML = '上传惊喜视频（≤30秒，≤20MB）<small>点开礼盒后将飞到星河中央循环播放</small>';
+                            }
 
-                        sel.addEventListener('change', (ev) => {
-                            const val = ev.target.value;
-                            photoRow.classList.toggle('visible', val === 'photo');
-                            setGiftContent(idx, val);
-                            const chosen = GIFT_ITEM_OPTIONS.find((x) => x.value === val);
-                            showToast(`🎁 礼盒 #${idx + 1} 已更换为：${chosen ? chosen.label : val}`);
-                        });
+                            const fileInput = document.createElement('input');
+                            fileInput.type = 'file';
+                            fileInput.accept = 'video/mp4,video/quicktime,video/webm,video/*';
+                            fileInput.className = 'native-file-overlay';
+
+                            const applyVideo = (file) => {
+                                readVideoFile(file, (objUrl, duration, rawFile) => {
+                                    if (cfg.videoUrl && cfg.videoUrl.startsWith('blob:')) {
+                                        URL.revokeObjectURL(cfg.videoUrl);
+                                    }
+                                    cfg.videoUrl = objUrl;
+                                    cfg.videoFile = rawFile;
+                                    cfg.videoDuration = duration;
+                                    setGiftContent(idx, 'video');
+                                    renderGiftEditor();
+                                    showToast(`🎬 礼盒 #${idx + 1} 已藏好 ${duration || ''} 秒专属视频！`);
+                                });
+                            };
+                            fileInput.addEventListener('change', (ev) => {
+                                const file = ev.target.files && ev.target.files[0];
+                                if (file) applyVideo(file);
+                                ev.target.value = '';
+                            });
+                            bindDropImage(uploadRow, applyVideo);
+
+                            uploadRow.appendChild(vBadge);
+                            uploadRow.appendChild(txt);
+                            uploadRow.appendChild(fileInput);
+                        }
 
                         const msgInput = document.createElement('input');
                         msgInput.type = 'text';
                         msgInput.className = 'field-input';
                         msgInput.value = cfg.message;
-                        msgInput.placeholder = `打开礼盒 #${idx + 1} 后显示的祝福说明`;
+                        msgInput.placeholder = `打开礼盒 #${idx + 1} 后显示的祝福语`;
                         msgInput.addEventListener('input', (ev) => {
                             cfg.message = ev.target.value;
-                            if (giftObjects[idx]) {
-                                giftObjects[idx].message = ev.target.value;
-                            }
+                            if (giftObjects[idx]) giftObjects[idx].message = ev.target.value;
                         });
 
-                        row.appendChild(sel);
-                        row.appendChild(photoRow);
-                        row.appendChild(msgInput);
                         card.appendChild(head);
-                        card.appendChild(row);
+                        card.appendChild(seg);
+                        card.appendChild(uploadRow);
+                        card.appendChild(msgInput);
                         list.appendChild(card);
                     });
                 }
@@ -4455,18 +5130,21 @@
                     const list = document.getElementById('memory-editor-list');
                     list.innerHTML = '';
                     MEMORIES.forEach((mem, idx) => {
-                        const row = document.createElement('div');
-                        row.className = 'memory-editor-item';
+                        const card = document.createElement('div');
+                        card.className = 'memory-card';
 
-                        // 使用原生 <label> + 直接透明覆盖的 <input type="file">，点击缩略图直接唤起文件窗口
                         const thumbWrap = document.createElement('label');
                         thumbWrap.className = 'memory-thumb-wrap';
-                        thumbWrap.title = '点击或拖拽本地图片更换照片';
+                        thumbWrap.title = '点击或拖拽更换照片';
 
                         const img = document.createElement('img');
                         img.className = 'memory-thumb';
                         img.src = mem.img;
                         img.alt = `第 ${idx + 1} 张照片`;
+
+                        const badge = document.createElement('span');
+                        badge.className = 'memory-thumb-badge';
+                        badge.textContent = mem.isCustom ? '已传' : `#${idx + 1}`;
 
                         const fileInput = document.createElement('input');
                         fileInput.type = 'file';
@@ -4478,13 +5156,14 @@
                                 mem.img = dataUrl;
                                 mem.isCustom = true;
                                 img.src = dataUrl;
+                                badge.textContent = '已传';
                                 createPolaroidTexture(mem.img, mem.tag, (tex) => {
                                     const oldMap = photoObjects[idx].mat.map;
                                     photoObjects[idx].mat.map = tex;
                                     photoObjects[idx].mat.needsUpdate = true;
                                     if (oldMap && oldMap !== tex) oldMap.dispose();
                                 });
-                                showToast(`📸 已更新第 ${idx + 1} 张照片`);
+                                showToast(`📸 已更新第 ${idx + 1} 张回忆照片`);
                             });
                         };
 
@@ -4493,61 +5172,68 @@
                             if (file) applyMemoryPhoto(file);
                             ev.target.value = '';
                         });
-                        bindDropImage(row, applyMemoryPhoto);
+                        bindDropImage(card, applyMemoryPhoto);
 
                         thumbWrap.appendChild(img);
+                        thumbWrap.appendChild(badge);
                         thumbWrap.appendChild(fileInput);
 
-                        const fields = document.createElement('div');
-                        fields.className = 'memory-fields';
                         const inp = document.createElement('input');
                         inp.type = 'text';
-                        inp.className = 'field-input';
+                        inp.className = 'memory-caption-input';
                         inp.value = mem.message;
-                        inp.placeholder = `第 ${idx + 1} 张照片的祝福语`;
+                        inp.placeholder = `写一句话…`;
                         inp.addEventListener('input', (ev) => {
                             mem.message = ev.target.value;
                         });
 
-                        fields.appendChild(inp);
-                        row.appendChild(thumbWrap);
-                        row.appendChild(fields);
-                        list.appendChild(row);
+                        card.appendChild(thumbWrap);
+                        card.appendChild(inp);
+                        list.appendChild(card);
                     });
                 }
                 renderMemoryEditor();
 
-                document.getElementById('btn-customize').addEventListener('click', () => drawerEl.classList.add('open'));
-                document.getElementById('drawer-close').addEventListener('click', () => drawerEl.classList.remove('open'));
+                document.getElementById('btn-customize').addEventListener('click', () => {
+                    syncMiniCurtainPreview();
+                    creatorModal.classList.add('open');
+                });
+                document.getElementById('creator-close').addEventListener('click', () => {
+                    creatorModal.classList.remove('open');
+                });
+                creatorModal.addEventListener('click', (e) => {
+                    if (e.target.id === 'creator-modal') creatorModal.classList.remove('open');
+                });
 
                 document.getElementById('edit-title').addEventListener('input', (e) => {
                     const v = e.target.value || '圣诞快乐';
                     document.getElementById('curtain-title-text').textContent = v;
                     document.getElementById('header-title').textContent = v;
+                    syncMiniCurtainPreview();
                 });
                 document.getElementById('edit-sub').addEventListener('input', (e) => {
                     const v = e.target.value;
                     document.getElementById('curtain-to-text').textContent = v;
                     document.getElementById('header-sub').textContent = v || '拖拽旋转 · 点击照片或礼盒看惊喜 · 许愿绽放七彩祥云烟花';
+                    syncMiniCurtainPreview();
                 });
                 document.getElementById('edit-sign').addEventListener('input', (e) => {
                     state.signature = e.target.value || '—— 你的朋友';
                     document.getElementById('hw-sign').textContent = state.signature;
+                    syncMiniCurtainPreview();
                 });
 
                 /* =========================================================================
-                   10.5 商业化：卡密核验发布独立私密链接 + /c/:id 私密贺卡加载与密码锁
+                   10.5 免费社交版：暗号隐私保护 + 独立专属链接生成 + /c/:id 两层幕布解锁
                    ========================================================================= */
-                const publishModal = document.getElementById('publish-modal');
-                const pubCodeInput = document.getElementById('pub-code');
                 const pubCodeStatus = document.getElementById('pub-code-status');
                 const pubPasscodeInput = document.getElementById('pub-passcode');
+                const pubPasscodeHintInput = document.getElementById('pub-passcode-hint');
                 const shareResultBox = document.getElementById('share-result-box');
                 const shareUrlOutput = document.getElementById('share-url-output');
                 const btnOpenShare = document.getElementById('btn-open-share');
-                const btnSubmitPublish = document.getElementById('btn-submit-publish');
 
-                function applyCardConfigToScene(cfg, tier) {
+                function applyCardConfigToScene(cfg) {
                     if (!cfg) return;
                     const title = cfg.title || '圣诞快乐';
                     const subtitle = cfg.subtitle || '致我最珍贵的朋友 · 愿星河与暖光常伴你';
@@ -4561,25 +5247,29 @@
                     document.getElementById('edit-title').value = title;
                     document.getElementById('edit-sub').value = subtitle;
                     document.getElementById('edit-sign').value = signature;
+                    syncMiniCurtainPreview();
                     state.signature = signature;
                     document.getElementById('hw-sign').textContent = signature;
 
                     if (Array.isArray(cfg.gifts)) {
                         cfg.gifts.slice(0, 3).forEach((g, idx) => {
                             if (!GIFT_CONFIGS[idx]) return;
-                            GIFT_CONFIGS[idx].giftType = g.giftType || GIFT_CONFIGS[idx].giftType;
+                            const normalizedType = g.giftType === 'video' ? 'video' : 'photo';
+                            GIFT_CONFIGS[idx].giftType = normalizedType;
                             GIFT_CONFIGS[idx].message = g.message || GIFT_CONFIGS[idx].message;
                             GIFT_CONFIGS[idx].photoImg = g.photoUrl || null;
+                            GIFT_CONFIGS[idx].videoUrl = g.videoUrl || null;
+                            GIFT_CONFIGS[idx].videoFile = null;
                             if (giftObjects[idx]) {
                                 giftObjects[idx].message = GIFT_CONFIGS[idx].message;
                             }
-                            setGiftContent(idx, GIFT_CONFIGS[idx].giftType, GIFT_CONFIGS[idx].photoImg);
+                            setGiftContent(idx, normalizedType, GIFT_CONFIGS[idx].photoImg);
                         });
                         renderGiftEditor();
                     }
 
                     if (Array.isArray(cfg.memories)) {
-                        cfg.memories.slice(0, 12).forEach((m, idx) => {
+                        cfg.memories.slice(0, MEMORIES.length).forEach((m, idx) => {
                             if (!MEMORIES[idx]) return;
                             if (m.message) MEMORIES[idx].message = m.message;
                             if (m.photoUrl) {
@@ -4596,12 +5286,9 @@
                         renderMemoryEditor();
                     }
 
-                    // 基础版在右下角显示克制的裂变入口，尊享版完全无水印
                     const makeOwnPill = document.getElementById('make-own-pill');
-                    if (makeOwnPill) {
-                        makeOwnPill.classList.toggle('show', tier === 'basic');
-                    }
-                    document.getElementById('btn-customize').textContent = '🎁 制作同款';
+                    if (makeOwnPill) makeOwnPill.classList.add('show');
+                    document.getElementById('btn-customize').textContent = '🎁 我也做一张';
                 }
 
                 async function initPrivateCardFromRoute() {
@@ -4609,6 +5296,7 @@
                     if (!m) return;
                     const cardId = m[1];
                     const passBox = document.getElementById('curtain-passcode-box');
+                    const lockHintEl = document.getElementById('curtain-lock-hint');
                     const passInput = document.getElementById('curtain-passcode-input');
                     const passErr = document.getElementById('curtain-passcode-err');
                     const unlockBtn = document.getElementById('curtain-unlock-btn');
@@ -4616,7 +5304,7 @@
                     const hintEl = document.getElementById('curtain-hint');
 
                     const fetchCard = async (passcode = '') => {
-                        const headers = passcode ? { 'x-card-passcode': passcode } : {};
+                        const headers = passcode ? { 'x-card-passcode': encodeURIComponent(passcode) } : {};
                         const res = await fetch(`/api/cards/${encodeURIComponent(cardId)}`, { headers });
                         const data = await res.json().catch(() => ({}));
                         return { ok: res.ok, status: res.status, data };
@@ -4629,9 +5317,13 @@
                             return;
                         }
                         if (first.data.locked) {
+                            // 第一层：未输暗号前隐藏真实标题、那句话、照片和视频
                             state.curtainLocked = true;
-                            if (first.data.title) document.getElementById('curtain-title-text').textContent = first.data.title;
-                            if (first.data.subtitle) document.getElementById('curtain-to-text').textContent = first.data.subtitle;
+                            document.getElementById('curtain-title-text').textContent = '一份专属圣诞贺卡';
+                            document.getElementById('curtain-to-text').textContent = '仅收卡人可开启 · 请输入暗号解锁';
+                            lockHintEl.textContent = first.data.passcodeHint
+                                ? `💡 暗号提示：${first.data.passcodeHint}`
+                                : '🔒 请输入发卡人告诉你的专属暗号';
                             passBox.classList.add('show');
                             waxSeal.style.display = 'none';
                             hintEl.style.display = 'none';
@@ -4639,7 +5331,7 @@
                             const doUnlock = async () => {
                                 const codeVal = passInput.value.trim();
                                 if (!codeVal) {
-                                    passErr.textContent = '请输入开启密码';
+                                    passErr.textContent = '请输入开启暗号';
                                     return;
                                 }
                                 unlockBtn.disabled = true;
@@ -4647,14 +5339,15 @@
                                 const res = await fetchCard(codeVal);
                                 unlockBtn.disabled = false;
                                 if (res.ok && !res.data.locked) {
+                                    // 第二层：解锁后在红幕布上展示真实标题与那句话，再下滑拉开幕布
                                     state.curtainLocked = false;
                                     passBox.classList.remove('show');
                                     waxSeal.style.display = '';
                                     hintEl.style.display = '';
-                                    applyCardConfigToScene(res.data.config, res.data.tier);
-                                    dropCurtain();
+                                    applyCardConfigToScene(res.data.config);
+                                    showToast('🔓 已解锁！向下滑动或点击红幕布开启星河');
                                 } else {
-                                    passErr.textContent = res.data.error || '密码不正确，请重试';
+                                    passErr.textContent = res.data.error || '暗号不正确，请重试';
                                 }
                             };
                             unlockBtn.addEventListener('click', doUnlock);
@@ -4662,7 +5355,7 @@
                                 if (ev.key === 'Enter') doUnlock();
                             });
                         } else {
-                            applyCardConfigToScene(first.data.config, first.data.tier);
+                            applyCardConfigToScene(first.data.config);
                         }
                     } catch (e) {
                         console.warn('Load private card failed:', e);
@@ -4670,66 +5363,34 @@
                 }
                 initPrivateCardFromRoute();
 
-                document.getElementById('btn-open-publish').addEventListener('click', () => {
-                    shareResultBox.classList.remove('show');
-                    publishModal.classList.add('open');
-                });
-                document.getElementById('publish-close').addEventListener('click', () => {
-                    publishModal.classList.remove('open');
-                });
-                publishModal.addEventListener('click', (e) => {
-                    if (e.target.id === 'publish-modal') publishModal.classList.remove('open');
-                });
-
-                document.getElementById('btn-verify-code').addEventListener('click', async () => {
-                    const code = pubCodeInput.value.trim();
-                    if (!code) {
+                async function submitPublishCard() {
+                    const passcode = pubPasscodeInput.value.trim();
+                    const passcodeHint = pubPasscodeHintInput.value.trim();
+                    if (!passcode) {
                         pubCodeStatus.className = 'code-status err';
-                        pubCodeStatus.textContent = '请先输入制作码';
+                        pubCodeStatus.textContent = '请先设置一个开启暗号，防止陌生人打开';
+                        pubPasscodeInput.focus();
                         return;
                     }
+                    const videoGiftIdx = GIFT_CONFIGS.findIndex((g) => g.giftType === 'video' && g.videoFile);
+
+                    creatorNextBtn.disabled = true;
+                    creatorNextBtn.textContent = '⏳ 正在保存回忆与照片...';
                     pubCodeStatus.className = 'code-status';
-                    pubCodeStatus.textContent = '⏳ 正在核验...';
-                    try {
-                        const res = await fetch('/api/codes/verify', {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({ code })
-                        });
-                        const data = await res.json();
-                        if (res.ok && data.valid) {
-                            pubCodeStatus.className = 'code-status ok';
-                            pubCodeStatus.textContent = `✅ 有效 · 尊享合照版（保留 ${data.expireDays || 30} 天）· 剩余 ${data.remaining} 次`;
-                        } else {
-                            pubCodeStatus.className = 'code-status err';
-                            pubCodeStatus.textContent = '❌ ' + (data.error || '制作码无效');
-                        }
-                    } catch {
-                        pubCodeStatus.className = 'code-status err';
-                        pubCodeStatus.textContent = '❌ 无法连接服务器，请检查部署环境';
-                    }
-                });
+                    pubCodeStatus.textContent = '';
+                    shareResultBox.classList.remove('show');
 
-                btnSubmitPublish.addEventListener('click', async () => {
-                    const code = pubCodeInput.value.trim();
-                    if (!code) {
-                        pubCodeStatus.className = 'code-status err';
-                        pubCodeStatus.textContent = '请先输入制作码';
-                        return;
-                    }
-                    btnSubmitPublish.disabled = true;
-                    btnSubmitPublish.textContent = '⏳ 正在保存照片并生成专属链接...';
                     try {
                         const payload = {
-                            code,
-                            passcode: pubPasscodeInput.value.trim(),
+                            passcode,
+                            passcodeHint,
                             title: document.getElementById('edit-title').value.trim() || '圣诞快乐',
                             subtitle: document.getElementById('edit-sub').value.trim(),
                             signature: document.getElementById('edit-sign').value.trim() || '—— 你的朋友',
                             gifts: GIFT_CONFIGS.map((g) => ({
-                                giftType: g.giftType,
+                                giftType: g.giftType === 'video' ? 'video' : 'photo',
                                 message: g.message,
-                                photoImg: (g.photoImg && g.photoImg.startsWith('data:image/')) ? g.photoImg : null
+                                photoImg: (g.giftType !== 'video' && g.photoImg && g.photoImg.startsWith('data:image/')) ? g.photoImg : null
                             })),
                             memories: MEMORIES.map((m) => ({
                                 message: m.message,
@@ -4747,8 +5408,28 @@
                             pubCodeStatus.textContent = '❌ ' + (data.error || '生成失败');
                             return;
                         }
+
+                        // 如果有礼盒视频，接着上传原始视频文件
+                        if (videoGiftIdx !== -1 && data.uploadToken) {
+                            const vFile = GIFT_CONFIGS[videoGiftIdx].videoFile;
+                            creatorNextBtn.textContent = '⏳ 正在上传礼盒视频（请稍候）...';
+                            const vRes = await fetch(`/api/cards/${encodeURIComponent(data.id)}/video?giftIndex=${videoGiftIdx}`, {
+                                method: 'PUT',
+                                headers: {
+                                    'Content-Type': vFile.type || 'video/mp4',
+                                    'x-upload-token': data.uploadToken
+                                },
+                                body: vFile
+                            });
+                            const vData = await vRes.json().catch(() => ({}));
+                            if (!vRes.ok) {
+                                pubCodeStatus.className = 'code-status err';
+                                pubCodeStatus.textContent = '⚠️ 贺卡已生成，但视频上传失败：' + (vData.error || '请重试');
+                            }
+                        }
+
                         pubCodeStatus.className = 'code-status ok';
-                        pubCodeStatus.textContent = '✅ 尊享合照版已生成（仅保留 1 个月，建议录屏留念）';
+                        pubCodeStatus.textContent = '✅ 专属私密贺卡已生成（保留 1 个月，建议录屏留念）';
                         shareUrlOutput.value = data.shareUrl;
                         btnOpenShare.href = data.shareUrl;
                         shareResultBox.classList.add('show');
@@ -4757,16 +5438,27 @@
                         pubCodeStatus.className = 'code-status err';
                         pubCodeStatus.textContent = '❌ 网络异常，请稍后重试';
                     } finally {
-                        btnSubmitPublish.disabled = false;
-                        btnSubmitPublish.textContent = '🎁 确认生成专属链接';
+                        creatorNextBtn.disabled = false;
+                        setCreatorStep(4);
                     }
+                }
+
+                creatorNextBtn.addEventListener('click', () => {
+                    if (creatorStep < 4) {
+                        setCreatorStep(creatorStep + 1);
+                    } else {
+                        submitPublishCard();
+                    }
+                });
+                creatorPrevBtn.addEventListener('click', () => {
+                    if (creatorStep > 1) setCreatorStep(creatorStep - 1);
                 });
 
                 document.getElementById('btn-copy-share').addEventListener('click', async () => {
                     const url = shareUrlOutput.value;
                     try {
                         await navigator.clipboard.writeText(url);
-                        showToast('📋 专属链接已复制，快发给 TA 吧！');
+                        showToast('📋 专属链接已复制！记得把暗号分开发给 Ta 哦');
                     } catch {
                         shareUrlOutput.select();
                         document.execCommand('copy');
@@ -4776,11 +5468,9 @@
 
                 window.addEventListener('keydown', (e) => {
                     if (e.key === 'Escape') {
-                        if (publishModal.classList.contains('open')) {
-                            publishModal.classList.remove('open');
-                        } else if (drawerEl.classList.contains('open')) {
-                            drawerEl.classList.remove('open');
-                        } else if (state.focusedItem) {
+                        if (creatorModal.classList.contains('open')) {
+                            creatorModal.classList.remove('open');
+                        } else if (state.focusedItem || document.getElementById('handwriting-overlay').classList.contains('active')) {
                             releaseFocusedItem();
                         } else if (state.modalOpen) {
                             closePhotoModal();
@@ -5553,24 +6243,25 @@
                         state.focusedItem.progress = Math.min(1, state.focusedItem.progress + dt * 2.1);
                     }
 
-                    // 音乐节拍脉冲平滑衰减（驱动星河散开后的粒子欢快跳动）
-                    state.musicBeat = Math.max(0, (state.musicBeat || 0) - dt * 2.5);
-                    const curPitch = typeof state.musicPitch === 'number' ? state.musicPitch : 0.5;
+                    // 音乐轮流跳动脉冲平滑衰减（仅驱动 9 张照片 + 3 个礼盒轮流跳动，粒子保持安静）
+                    if (state.orbitBounce) {
+                        for (let k = 0; k < state.orbitBounce.length; k++) {
+                            if (state.orbitBounce[k] > 0) {
+                                state.orbitBounce[k] = Math.max(0, state.orbitBounce[k] - dt * 2.15);
+                            }
+                        }
+                    }
 
-                    // 更新着色器时间、展开、音乐节拍与烟花背景淡化状态
+                    // 更新着色器时间、展开与烟花背景淡化状态
                     bgStars.mat.uniforms.uTime.value = elapsed;
                     foliageSystem.mat.uniforms.uTime.value = elapsed;
                     foliageSystem.mat.uniforms.uExplode.value = state.explode;
                     foliageSystem.mat.uniforms.uDim.value = state.fireworkDim;
-                    foliageSystem.mat.uniforms.uBeat.value = state.musicBeat;
-                    foliageSystem.mat.uniforms.uPitch.value = curPitch;
                     foliageSystem.mat.depthWrite = state.fireworkDim < 0.06;
                     foliageSystem.mat.uniforms.uHandPos.value.copy(state.handPos);
                     goldenRibbon.mat.uniforms.uTime.value = elapsed;
                     goldenRibbon.mat.uniforms.uExplode.value = state.explode;
                     goldenRibbon.mat.uniforms.uDim.value = state.fireworkDim;
-                    goldenRibbon.mat.uniforms.uBeat.value = state.musicBeat;
-                    goldenRibbon.mat.uniforms.uPitch.value = curPitch;
                     goldenRibbon.mat.uniforms.uHandPos.value.copy(state.handPos);
 
                     // 同步调节挂饰、礼盒、照片与树顶星材质透明度
@@ -5648,8 +6339,12 @@
 
                         if (it.type === 'gift') {
                             const rig = it.mesh.userData.giftRig;
+                            const giftBounce = (!isFocusedGift && state.explode > 0.02 && state.orbitBounce)
+                                ? (state.orbitBounce[it.orbitSlot] || 0) * state.explode
+                                : 0;
+
                             _tmpNormalPos.lerpVectors(it.treePos, it.galaxyPos, state.explode);
-                            _tmpNormalPos.y += Math.sin(elapsed * 1.6 + it.phase) * (0.03 + state.explode * 0.08);
+                            _tmpNormalPos.y += Math.sin(elapsed * 1.6 + it.phase) * (0.03 + state.explode * 0.08) + giftBounce * 0.95;
                             if (state.explode > 0.02) {
                                 _tmpNormalPos.addScaledVector(state.handPos, state.explode * 0.5);
                             }
@@ -5687,10 +6382,16 @@
                                     it.mesh.rotation.z *= rotDecay;
                                     it.mesh.rotation.y += dt * it.spinSpeed * (0.3 + state.explode);
                                 }
-                                const targetGiftS = rig.baseScale * (1.0 + frontBoost * 0.55);
+                                const targetGiftS = rig.baseScale * (1.0 + frontBoost * 0.55 + giftBounce * 0.15);
                                 _tmpScaleVec.set(targetGiftS, targetGiftS, targetGiftS);
                                 it.mesh.scale.lerp(_tmpScaleVec, giftLerp);
-                                it.unwrapProgress = Math.max(0, it.unwrapProgress - dt * 2.2);
+
+                                if (it.videoOpened) {
+                                    // 视频礼盒打开后保持持续打开状态
+                                    it.unwrapProgress = Math.min(1, it.unwrapProgress + dt * 1.45);
+                                } else {
+                                    it.unwrapProgress = Math.max(0, it.unwrapProgress - dt * 2.2);
+                                }
                             }
 
                             const u = it.unwrapProgress;
@@ -5709,12 +6410,11 @@
 
                             const reveal = Math.min(1, Math.max(0, (u - 0.25) / 0.65));
                             const revealEase = 1 - Math.pow(1 - reveal, 3);
-                            rig.contentHolder.visible = reveal > 0.01;
+                            // 视频礼盒一旦飞出中央播放，盒内静态占位卡隐藏
+                            rig.contentHolder.visible = !it.videoOpened && reveal > 0.01;
                             rig.contentHolder.scale.setScalar(Math.max(0.001, revealEase * 1.38));
                             rig.contentHolder.position.y = -0.04 + revealEase * 0.36 + (reveal > 0.8 ? Math.sin(elapsed * 2.4) * 0.04 : 0);
-                            rig.contentHolder.rotation.y = (it.giftType === 'card' || it.giftType === 'photo')
-                                ? Math.sin(elapsed * 1.2) * 0.38
-                                : elapsed * 1.25;
+                            rig.contentHolder.rotation.y = Math.sin(elapsed * 1.2) * 0.38;
                         } else {
                             it.mesh.position.lerpVectors(it.treePos, it.galaxyPos, state.explode);
                             it.mesh.position.y += Math.sin(elapsed * 1.6 + it.phase) * (0.03 + state.explode * 0.12);
@@ -5731,7 +6431,7 @@
                         }
                     }
 
-                    // 更新 12 张拍立得照片
+                    // 更新 9 张拍立得照片（星河模式下与 3 个礼盒随音乐轮流跳动）
                     _photoLocalTarget.copy(_photoWorldTarget);
                     treeGroup.worldToLocal(_photoLocalTarget);
 
@@ -5741,8 +6441,12 @@
                             state.focusedItem.type === 'photo' &&
                             state.focusedItem.index === i;
 
+                        const photoBounce = (!isFocusedPhoto && state.explode > 0.02 && state.orbitBounce)
+                            ? (state.orbitBounce[p.orbitSlot] || 0) * state.explode
+                            : 0;
+
                         _tmpNormalPos.lerpVectors(p.treePos, p.galaxyPos, state.explode);
-                        _tmpNormalPos.y += Math.sin(elapsed * 1.4 + p.phase) * (0.04 + state.explode * 0.08);
+                        _tmpNormalPos.y += Math.sin(elapsed * 1.4 + p.phase) * (0.04 + state.explode * 0.08) + photoBounce * 0.95;
                         if (state.explode > 0.02) {
                             _tmpNormalPos.addScaledVector(state.handPos, state.explode * 0.6);
                         }
@@ -5768,10 +6472,38 @@
                             } else {
                                 p.mesh.lookAt(p.mesh.position.x * 2, p.mesh.position.y, p.mesh.position.z * 2);
                             }
-                            const targetS = 1.0 + state.explode * 0.32 + frontBoost * 0.58;
+                            const targetS = 1.0 + state.explode * 0.32 + frontBoost * 0.58 + photoBounce * 0.14;
                             _tmpScaleVec.set(targetS, targetS, targetS);
                             p.mesh.scale.lerp(_tmpScaleVec, photoLerp);
                         }
+                    }
+
+                    // 更新已打开的礼盒视频 3D 浮空画框：星河时在正中央播放，聚回圣诞树时缩小停在树顶星旁继续播放
+                    if (state.activeVideoGift && videoFrameRig.group.visible) {
+                        state.activeVideoGift.launchProgress = Math.min(1, state.activeVideoGift.launchProgress + dt * 1.15);
+                        const lp = state.activeVideoGift.launchProgress;
+                        const launchEase = 1 - Math.pow(1 - lp, 3);
+
+                        topStar.group.getWorldPosition(videoFrameRig.treeTarget);
+                        videoFrameRig.treeTarget.x += 2.35;
+                        videoFrameRig.treeTarget.y += 0.15;
+                        videoFrameRig.treeTarget.z += 1.35;
+
+                        videoFrameRig.curTarget.lerpVectors(videoFrameRig.treeTarget, videoFrameRig.galaxyTarget, state.explode);
+                        videoFrameRig.curTarget.y += Math.sin(elapsed * 1.55) * (0.04 + state.explode * 0.06);
+
+                        if (lp < 1) {
+                            videoFrameRig.group.position.lerpVectors(videoFrameRig.startPos, videoFrameRig.curTarget, launchEase);
+                        } else {
+                            videoFrameRig.group.position.lerp(videoFrameRig.curTarget, dampFactor(0.12, dt));
+                        }
+
+                        const modeScale = 0.36 + state.explode * 0.64;
+                        const dimScale = 1.0 - state.fireworkDim * 0.18;
+                        const targetVidScale = (0.12 + (modeScale - 0.12) * launchEase) * dimScale;
+                        _tmpScaleVec.set(targetVidScale, targetVidScale, targetVidScale);
+                        videoFrameRig.group.scale.lerp(_tmpScaleVec, dampFactor(0.16, dt));
+                        videoFrameRig.group.quaternion.copy(camera.quaternion);
                     }
 
                     // 更新夜空流星与七彩祥云许愿烟花特效
