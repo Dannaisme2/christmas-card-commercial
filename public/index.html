@@ -3533,7 +3533,7 @@
                 const photoObjects = [];
                 const clickablePhotoMeshes = [];
 
-                function createPolaroidTexture(imgSrc, captionTag, callback) {
+                function createPolaroidTexture(imgSrc, captionTag, callback, attempt = 0) {
                     const c = document.createElement('canvas');
                     c.width = 256;
                     c.height = 310;
@@ -3568,13 +3568,19 @@
 
                         const tex = new THREE.CanvasTexture(c);
                         tex.needsUpdate = true;
-                        callback(tex);
+                        callback(tex, Boolean(loadedImg));
                     };
 
                     const img = new Image();
                     img.crossOrigin = 'anonymous';
                     img.onload = () => drawFrame(img);
-                    img.onerror = () => drawFrame(null);
+                    img.onerror = () => {
+                        if (attempt < 3 && imgSrc && !imgSrc.startsWith('data:')) {
+                            setTimeout(() => createPolaroidTexture(imgSrc, captionTag, callback, attempt + 1), 700 * (attempt + 1));
+                        } else {
+                            drawFrame(null);
+                        }
+                    };
                     img.src = imgSrc;
                 }
 
@@ -3645,7 +3651,7 @@
                 giftVideoEl.setAttribute('webkit-playsinline', '');
                 giftVideoEl.loop = false;
                 giftVideoEl.crossOrigin = 'anonymous';
-                giftVideoEl.preload = 'auto';
+                giftVideoEl.preload = 'metadata';
                 giftVideoEl.style.cssText = 'position:fixed;width:2px;height:2px;opacity:0.001;pointer-events:none;left:-9999px;top:-9999px;';
                 document.body.appendChild(giftVideoEl);
 
@@ -3782,11 +3788,12 @@
 
                     gift.videoOpened = true;
                     giftVideoEl.loop = false;
-                    if (giftVideoEl.src !== cfg.videoUrl) {
+                    if (giftVideoEl.dataset.rawSrc !== cfg.videoUrl) {
+                        giftVideoEl.dataset.rawSrc = cfg.videoUrl;
                         giftVideoEl.src = cfg.videoUrl;
                         giftVideoEl.load();
                     }
-                    giftVideoEl.currentTime = 0;
+                    try { giftVideoEl.currentTime = 0; } catch (e) {}
 
                     const startWorld = new THREE.Vector3();
                     gift.mesh.getWorldPosition(startWorld);
@@ -5300,6 +5307,10 @@
                 }
 
                 document.getElementById('btn-customize').addEventListener('click', () => {
+                    if (isViewingSharedCard) {
+                        window.location.href = '/';
+                        return;
+                    }
                     syncMiniCurtainPreview();
                     setCreatorModalOpen(true);
                 });
@@ -5338,8 +5349,11 @@
                 const shareUrlOutput = document.getElementById('share-url-output');
                 const btnOpenShare = document.getElementById('btn-open-share');
 
+                let isViewingSharedCard = false;
+
                 function applyCardConfigToScene(cfg) {
                     if (!cfg) return;
+                    isViewingSharedCard = true;
                     const title = cfg.title || '圣诞快乐';
                     const subtitle = cfg.subtitle || '致我最珍贵的朋友 · 愿星河与暖光常伴你';
                     const signature = cfg.signature || '—— 你的朋友';
@@ -5356,6 +5370,7 @@
                     state.signature = signature;
                     document.getElementById('hw-sign').textContent = signature;
 
+                    let pendingVideoUrl = null;
                     if (Array.isArray(cfg.gifts)) {
                         cfg.gifts.slice(0, 3).forEach((g, idx) => {
                             if (!GIFT_CONFIGS[idx]) return;
@@ -5370,13 +5385,14 @@
                             }
                             setGiftContent(idx, normalizedType, GIFT_CONFIGS[idx].photoImg);
                             if (normalizedType === 'video' && g.videoUrl) {
-                                giftVideoEl.src = g.videoUrl;
-                                giftVideoEl.load();
+                                pendingVideoUrl = g.videoUrl;
                             }
                         });
                         renderGiftEditor();
                     }
 
+                    // 照片优先分批加载（每次最多 3 张），避免轻量服务器并发拥堵；照片全部加载后再预加载视频元数据
+                    const photoTasks = [];
                     if (Array.isArray(cfg.memories)) {
                         cfg.memories.slice(0, MEMORIES.length).forEach((m, idx) => {
                             if (!MEMORIES[idx]) return;
@@ -5384,15 +5400,51 @@
                             if (m.photoUrl) {
                                 MEMORIES[idx].img = m.photoUrl;
                                 MEMORIES[idx].isCustom = false;
-                                createPolaroidTexture(m.photoUrl, MEMORIES[idx].tag, (tex) => {
-                                    const oldMap = photoObjects[idx].mat.map;
-                                    photoObjects[idx].mat.map = tex;
-                                    photoObjects[idx].mat.needsUpdate = true;
-                                    if (oldMap && oldMap !== tex) oldMap.dispose();
-                                });
+                                photoTasks.push({ idx, url: m.photoUrl, tag: MEMORIES[idx].tag });
                             }
                         });
                         renderMemoryEditor();
+                    }
+
+                    const startVideoPreload = () => {
+                        if (pendingVideoUrl && giftVideoEl.dataset.rawSrc !== pendingVideoUrl) {
+                            giftVideoEl.dataset.rawSrc = pendingVideoUrl;
+                            giftVideoEl.src = pendingVideoUrl;
+                            giftVideoEl.load();
+                        }
+                    };
+
+                    if (photoTasks.length === 0) {
+                        startVideoPreload();
+                    } else {
+                        let cursor = 0;
+                        let finished = 0;
+                        const concurrency = 3;
+                        const runNext = () => {
+                            if (cursor >= photoTasks.length) return;
+                            const task = photoTasks[cursor++];
+                            createPolaroidTexture(task.url, task.tag, (tex, ok) => {
+                                if (ok && photoObjects[task.idx]) {
+                                    const oldMap = photoObjects[task.idx].mat.map;
+                                    photoObjects[task.idx].mat.map = tex;
+                                    photoObjects[task.idx].mat.needsUpdate = true;
+                                    if (oldMap && oldMap !== tex) oldMap.dispose();
+                                } else if (tex) {
+                                    tex.dispose();
+                                }
+                                finished++;
+                                if (finished >= photoTasks.length) {
+                                    startVideoPreload();
+                                } else {
+                                    runNext();
+                                }
+                            });
+                        };
+                        for (let w = 0; w < Math.min(concurrency, photoTasks.length); w++) {
+                            runNext();
+                        }
+                        // 兜底：最多等 3.5 秒也开始预加载视频元数据
+                        setTimeout(startVideoPreload, 3500);
                     }
 
                     const makeOwnPill = document.getElementById('make-own-pill');
