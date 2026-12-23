@@ -5522,8 +5522,13 @@
                             });
                             const vData = await vRes.json().catch(() => ({}));
                             if (!vRes.ok) {
+                                const reason = vRes.status === 413
+                                    ? '视频体积超出服务器限制（请检查 Nginx 上传上限或压缩视频）'
+                                    : (vData.error || `HTTP ${vRes.status}`);
                                 pubCodeStatus.className = 'code-status err';
-                                pubCodeStatus.textContent = '⚠️ 贺卡已生成，但视频上传失败：' + (vData.error || '请重试');
+                                pubCodeStatus.textContent = '⚠️ 视频上传失败：' + reason;
+                                showToast('⚠️ 视频上传失败：' + reason, 4500);
+                                return;
                             }
                         }
 

@@ -387,8 +387,8 @@ app.post('/api/cards', (req, res) => {
 app.put(
     '/api/cards/:id/video',
     express.raw({
-        type: ['video/mp4', 'video/webm', 'video/quicktime', 'application/octet-stream'],
-        limit: '21mb'
+        type: '*/*',
+        limit: '25mb'
     }),
     (req, res) => {
         const cardId = String(req.params.id || '').trim();
