@@ -216,32 +216,55 @@
             font-weight: 700;
         }
 
-        /* 顶部居中祝福标题 */
+        /* 顶部居中保留期小字（不遮挡树顶星与视频） */
         #scene-header {
             position: fixed;
-            top: 16px;
+            top: 14px;
             left: 50%;
             transform: translateX(-50%);
             text-align: center;
             pointer-events: none;
             width: max-content;
-            max-width: 44vw;
+            max-width: 60vw;
+        }
+        /* 圣诞树左右竖排大小标题（仅圣诞树状态显示，散开成星河自动隐藏） */
+        #header-title,
+        #header-sub {
+            position: fixed;
+            top: 48%;
+            transform: translateY(-50%);
+            writing-mode: vertical-rl;
+            text-orientation: upright;
+            pointer-events: none;
+            z-index: 9;
+            transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
         }
         #header-title {
-            font-size: clamp(16px, 2.5vw, 24px);
+            left: clamp(22px, 8vw, 118px);
+            font-size: clamp(28px, 3.8vw, 48px);
             font-weight: 700;
-            letter-spacing: 0.16em;
-            background: linear-gradient(180deg, #fffaf0 0%, #e7cb97 100%);
+            letter-spacing: 0.28em;
+            line-height: 1.25;
+            max-height: 62vh;
+            background: linear-gradient(180deg, #fffaf0 0%, #f0d7a4 56%, #c69a52 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            filter: drop-shadow(0 2px 14px rgba(231, 203, 151, 0.22));
+            filter: drop-shadow(0 4px 18px rgba(231, 203, 151, 0.32)) drop-shadow(0 2px 10px rgba(4, 8, 18, 0.85));
         }
         #header-sub {
-            font-size: 11px;
-            color: rgba(242, 234, 218, 0.82);
-            letter-spacing: 0.12em;
-            margin-top: 3px;
-            text-shadow: 0 1px 8px rgba(4, 8, 18, 0.88);
+            right: clamp(22px, 8vw, 118px);
+            font-size: clamp(13px, 1.55vw, 18px);
+            font-weight: 500;
+            letter-spacing: 0.24em;
+            line-height: 1.85;
+            max-height: 64vh;
+            color: rgba(246, 236, 214, 0.88);
+            text-shadow: 0 2px 12px rgba(4, 8, 18, 0.92), 0 0 18px rgba(232, 207, 160, 0.24);
+        }
+        #header-title.vtitle-hidden,
+        #header-sub.vtitle-hidden {
+            opacity: 0;
+            transform: translateY(-50%) scale(0.94);
         }
 
         /* 右上角功能按钮组 */
@@ -510,13 +533,29 @@
             cursor: pointer;
         }
 
+        /* ================= 聚焦展示时的底部柔和暗幕（突出照片与下方手写文字） ================= */
+        #focus-backdrop-scrim {
+            position: fixed;
+            inset: 0;
+            z-index: 28;
+            pointer-events: none;
+            opacity: 0;
+            background:
+                radial-gradient(ellipse at 50% 44%, rgba(6, 12, 26, 0.08) 0%, rgba(4, 9, 20, 0.42) 68%, rgba(3, 6, 15, 0.68) 100%),
+                linear-gradient(180deg, rgba(4, 9, 20, 0) 48%, rgba(4, 9, 20, 0.68) 72%, rgba(3, 6, 15, 0.92) 100%);
+            transition: opacity 0.48s ease;
+        }
+        #focus-backdrop-scrim.active {
+            opacity: 1;
+        }
+
         /* ================= 星夜手写体浮现层 ================= */
         #handwriting-overlay {
             position: fixed;
-            bottom: 124px;
+            bottom: 112px;
             left: 50%;
             transform: translateX(-50%);
-            width: min(560px, 90vw);
+            width: min(580px, 90vw);
             z-index: 35;
             text-align: center;
             pointer-events: none;
@@ -1140,8 +1179,19 @@
 
         @media (max-width: 680px) {
             #scene-header {
-                top: 64px;
+                top: 58px;
                 max-width: 86vw;
+            }
+            #header-title {
+                left: 12px;
+                font-size: 24px;
+                letter-spacing: 0.2em;
+            }
+            #header-sub {
+                right: 12px;
+                font-size: 11px;
+                letter-spacing: 0.16em;
+                max-height: 56vh;
             }
             #debug-panel {
                 display: none;
@@ -1365,12 +1415,14 @@
             <div class="debug-row"><span>GESTURE</span><span class="debug-val" id="dbg-gesture">NO HAND</span></div>
         </div>
 
-        <!-- 顶部居中标题 -->
+        <!-- 顶部居中保留期提示 -->
         <div id="scene-header">
-            <div id="header-title">MERRY CHRISTMAS</div>
-            <div id="header-sub">拖拽旋转 · 点击照片或礼盒看惊喜 · 许愿绽放七彩祥云烟花</div>
             <div id="retention-note">✨ 仅保留 1 个月，建议录屏留念</div>
         </div>
+
+        <!-- 圣诞树左右竖排大小标题（仅圣诞树状态显示，散开星河后自动隐藏） -->
+        <div id="header-title">圣诞快乐</div>
+        <div id="header-sub">致我最珍贵的朋友 · 愿星河与暖光常伴你</div>
 
         <!-- 右上角控制按钮 -->
         <div class="top-actions">
@@ -1414,11 +1466,14 @@
         <div class="wish-hw-sub mono" id="wish-hw-sub">✦ WISH UPON A CHRISTMAS STAR ✦</div>
     </div>
 
+    <!-- 照片/礼盒/视频上前展示时的底部柔和暗幕 -->
+    <div id="focus-backdrop-scrim"></div>
+
     <!-- 星夜手写体浮现层（照片/礼物上前时显示） -->
     <div id="handwriting-overlay">
         <div class="hw-text" id="hw-text"></div>
         <div class="hw-sign" id="hw-sign"></div>
-        <div class="hw-close-wrap">
+        <div class="hw-close-wrap" id="hw-close-wrap">
             <button class="hw-close-btn" id="hw-close-btn">收起并返回星河</button>
         </div>
     </div>
@@ -1748,6 +1803,7 @@
             targetExplode: 0,       // 0 = 圣诞树，1 = 星河散开
             explode: 0,
             fireworkDim: 0,         // 烟花绽放时背景圣诞树柔和淡化程度（0~1）
+            focusDim: 0,            // 照片/礼盒/视频上前展示时背景柔和压暗程度（0~1）
             rotY: 0,
             rotX: 0.08,
             velY: 0.0026,
@@ -3586,7 +3642,7 @@
                 giftVideoEl.playsInline = true;
                 giftVideoEl.setAttribute('playsinline', '');
                 giftVideoEl.setAttribute('webkit-playsinline', '');
-                giftVideoEl.loop = true;
+                giftVideoEl.loop = false;
                 giftVideoEl.crossOrigin = 'anonymous';
                 giftVideoEl.preload = 'auto';
                 giftVideoEl.style.cssText = 'position:fixed;width:2px;height:2px;opacity:0.001;pointer-events:none;left:-9999px;top:-9999px;';
@@ -3651,6 +3707,8 @@
 
                     scene.add(group);
 
+                    let baseW = 4.36;
+                    let baseH = 2.54;
                     function fitAspect(vw, vh) {
                         if (!vw || !vh) return;
                         const aspect = vw / vh;
@@ -3664,6 +3722,8 @@
                             w = 2.2;
                             h = w / aspect;
                         }
+                        baseW = w;
+                        baseH = h;
                         screenMesh.geometry.dispose();
                         screenMesh.geometry = new THREE.PlaneGeometry(w, h);
                         bezelMesh.geometry.dispose();
@@ -3680,43 +3740,68 @@
                         screenMesh,
                         videoTex,
                         fitAspect,
+                        getBaseWidth: () => baseW,
                         startPos: new THREE.Vector3(),
+                        flyFromPos: new THREE.Vector3(),
+                        foregroundTarget: new THREE.Vector3(0, 1.55, 12.6),
                         galaxyTarget: new THREE.Vector3(0, 1.05, 2.2),
                         treeTarget: new THREE.Vector3(),
                         curTarget: new THREE.Vector3()
                     };
                 })();
 
+                // 首播结束：自动飞入星河正中央并保持有声循环播放，背景音乐继续保持小声
+                giftVideoEl.addEventListener('ended', () => {
+                    if (!state.activeVideoGift || state.activeVideoGift.phase !== 'foreground') return;
+                    state.activeVideoGift.phase = 'orbit';
+                    state.activeVideoGift.flyBackProgress = 0;
+                    videoFrameRig.flyFromPos.copy(videoFrameRig.group.position);
+                    giftVideoEl.loop = true;
+                    giftVideoEl.currentTime = 0;
+                    giftVideoEl.play().catch(() => {});
+                    MusicEngine.setDucking(true);
+                    HandwritingController.stop();
+                    showToast('✨ 惊喜视频已飞入星河中央持续循环播放', 2800);
+                });
+
                 function openVideoGift(giftIdx) {
                     const gift = giftObjects[giftIdx];
                     const cfg = GIFT_CONFIGS[giftIdx];
                     if (!gift || !cfg || !cfg.videoUrl) {
-                        showToast('🎬 还没有为这个礼盒上传视频哦，点击右上角「制作贺卡」添加');
+                        showToast('🎬 还没有为这个礼盒上传视频哦，点击右上角「制作专属贺卡」添加');
                         return;
                     }
-                    const alreadyOpen = Boolean(state.activeVideoGift && state.activeVideoGift.giftIndex === giftIdx);
-                    gift.videoOpened = true;
+                    // 已在前景首播中或已进入星河中央循环播，不重复打断
+                    if (state.activeVideoGift && state.activeVideoGift.giftIndex === giftIdx) {
+                        if (state.activeVideoGift.phase === 'orbit' && gift.message) {
+                            HandwritingController.start(gift.message, state.signature, true);
+                        }
+                        return;
+                    }
 
+                    gift.videoOpened = true;
+                    giftVideoEl.loop = false;
                     if (giftVideoEl.src !== cfg.videoUrl) {
                         giftVideoEl.src = cfg.videoUrl;
                         giftVideoEl.load();
                     }
+                    giftVideoEl.currentTime = 0;
 
                     const startWorld = new THREE.Vector3();
                     gift.mesh.getWorldPosition(startWorld);
-                    if (!alreadyOpen) {
-                        videoFrameRig.startPos.copy(startWorld);
-                        videoFrameRig.group.position.copy(startWorld);
-                        videoFrameRig.group.scale.setScalar(0.12);
-                        videoFrameRig.group.visible = true;
-                        state.activeVideoGift = {
-                            giftIndex: giftIdx,
-                            launchProgress: 0
-                        };
-                        wishEffects.triggerBurst(startWorld, false);
-                    }
+                    videoFrameRig.startPos.copy(startWorld);
+                    videoFrameRig.group.position.copy(startWorld);
+                    videoFrameRig.group.scale.setScalar(0.12);
+                    videoFrameRig.group.visible = true;
+                    state.activeVideoGift = {
+                        giftIndex: giftIdx,
+                        phase: 'foreground',
+                        launchProgress: 0,
+                        flyBackProgress: 0
+                    };
+                    wishEffects.triggerBurst(startWorld, false);
 
-                    // 尝试有声播放，若被浏览器自动播放策略拦截则静音启动并提示轻点开启声音
+                    // 前景首播：有声播放，背景音乐变小；播完前不可跳过
                     giftVideoEl.muted = false;
                     const playPromise = giftVideoEl.play();
                     if (playPromise && typeof playPromise.then === 'function') {
@@ -3726,17 +3811,16 @@
                             giftVideoEl.muted = true;
                             giftVideoEl.play().catch(() => {});
                             MusicEngine.setDucking(true);
-                            showToast('🎬 视频已在星河中央播放，轻点画面开启视频声音', 3200);
+                            showToast('🎬 轻点视频画面开启声音 · 播完后将自动飞入星河中央', 3600);
                         });
                     } else {
                         MusicEngine.setDucking(true);
                     }
 
                     if (gift.message) {
-                        HandwritingController.start(gift.message, state.signature);
-                    }
-                    if (!alreadyOpen) {
-                        showToast('🎬 惊喜视频已飞入星河中央持续播放 · 点击画面可切换静音', 3200);
+                        HandwritingController.start(gift.message, state.signature, false);
+                    } else {
+                        document.getElementById('focus-backdrop-scrim').classList.add('active');
                     }
                 }
 
@@ -4612,6 +4696,8 @@
                    ========================================================================= */
                 const HandwritingController = (() => {
                     const overlay = document.getElementById('handwriting-overlay');
+                    const scrim = document.getElementById('focus-backdrop-scrim');
+                    const closeWrap = document.getElementById('hw-close-wrap');
                     const textEl = document.getElementById('hw-text');
                     const signEl = document.getElementById('hw-sign');
                     let timers = [];
@@ -4621,12 +4707,14 @@
                         timers = [];
                     }
 
-                    function start(message, signature) {
+                    function start(message, signature, showCloseBtn = true) {
                         clearTimers();
                         textEl.innerHTML = '';
                         signEl.textContent = signature || state.signature;
                         signEl.classList.remove('show');
+                        if (closeWrap) closeWrap.style.display = showCloseBtn ? '' : 'none';
                         overlay.classList.add('active');
+                        if (scrim) scrim.classList.add('active');
 
                         const chars = Array.from(message || '');
                         const spans = [];
@@ -4668,13 +4756,20 @@
                     function stop() {
                         clearTimers();
                         overlay.classList.remove('active');
+                        if (scrim) scrim.classList.remove('active');
                         signEl.classList.remove('show');
+                        if (closeWrap) closeWrap.style.display = '';
                     }
 
                     return { start, stop };
                 })();
 
+                function isVideoForegroundPlaying() {
+                    return Boolean(state.activeVideoGift && state.activeVideoGift.phase === 'foreground');
+                }
+
                 function focusItem(type, index) {
+                    if (isVideoForegroundPlaying()) return;
                     if (state.modalOpen) closePhotoModal();
                     if (type === 'gift') {
                         const gift = giftObjects[index];
@@ -4700,14 +4795,15 @@
 
                     if (type === 'photo') {
                         const mem = MEMORIES[index];
-                        if (mem) HandwritingController.start(mem.message, state.signature);
+                        if (mem) HandwritingController.start(mem.message, state.signature, true);
                     } else if (type === 'gift') {
                         const gift = giftObjects[index];
-                        if (gift) HandwritingController.start(gift.message, state.signature);
+                        if (gift) HandwritingController.start(gift.message, state.signature, true);
                     }
                 }
 
                 function releaseFocusedItem() {
+                    if (isVideoForegroundPlaying()) return;
                     state.focusedItem = null;
                     HandwritingController.stop();
                 }
@@ -4735,6 +4831,7 @@
                 }
 
                 function toggleGalaxyMode(forceVal) {
+                    if (isVideoForegroundPlaying()) return;
                     state.targetExplode = typeof forceVal === 'number' ? forceVal : (state.targetExplode > 0.5 ? 0 : 1);
                     const btn = document.getElementById('btn-toggle-galaxy');
                     if (state.targetExplode > 0.5) {
@@ -4762,7 +4859,7 @@
                     dragStartX = e.clientX;
                     dragStartY = e.clientY;
 
-                    if (!state.focusedItem) {
+                    if (!state.focusedItem && !isVideoForegroundPlaying()) {
                         state.rotY += dx * 0.0075;
                         state.velY = dx * 0.0014;
                         state.rotX = THREE.MathUtils.clamp(state.rotX + dy * 0.004, -0.35, 0.55);
@@ -4787,6 +4884,8 @@
                                 return;
                             }
                         }
+
+                        if (isVideoForegroundPlaying()) return;
 
                         const photoHits = raycaster.intersectObjects(clickablePhotoMeshes, false);
                         if (photoHits.length > 0) {
@@ -6220,6 +6319,9 @@
                 const _tmpScaleVec = new THREE.Vector3();
                 const _tmpBurstPos = new THREE.Vector3();
 
+                const vTitleLeftEl = document.getElementById('header-title');
+                const vTitleRightEl = document.getElementById('header-sub');
+
                 function dampFactor(base60, dt) {
                     return 1 - Math.pow(1 - base60, dt * 60);
                 }
@@ -6234,10 +6336,22 @@
                     state.explode += (state.targetExplode - state.explode) * explodeSpeed;
                     state.handPos.lerp(state.targetHandPos, dampFactor(0.16, dt));
 
-                    // 烟花文字绽放时平滑降低圣诞树、粒子带、树顶星、挂饰与照片的透明度
+                    // 烟花文字绽放与卡片/视频上前展示时的背景柔和压暗
                     const targetDim = wishEffects.getTreeDimTarget();
                     const dimRate = targetDim > state.fireworkDim ? Math.min(1, dt * 8.0) : Math.min(1, dt * 2.4);
                     state.fireworkDim += (targetDim - state.fireworkDim) * dimRate;
+
+                    const isVideoFg = Boolean(state.activeVideoGift && state.activeVideoGift.phase === 'foreground');
+                    const isFocusSpot = Boolean(state.focusedItem || isVideoFg);
+                    const targetFocusDim = isFocusSpot ? 1 : 0;
+                    state.focusDim += (targetFocusDim - state.focusDim) * Math.min(1, dt * 6.5);
+
+                    const sceneDim = Math.max(state.fireworkDim, state.focusDim * 0.78);
+
+                    // 圣诞树左右竖排标题：仅在圣诞树常态显示，散开星河/聚焦看卡/许愿时平滑隐藏
+                    const hideVTitles = state.targetExplode > 0.5 || state.explode > 0.14 || isFocusSpot || state.fireworkDim > 0.08;
+                    if (vTitleLeftEl) vTitleLeftEl.classList.toggle('vtitle-hidden', hideVTitles);
+                    if (vTitleRightEl) vTitleRightEl.classList.toggle('vtitle-hidden', hideVTitles);
 
                     if (state.focusedItem) {
                         state.focusedItem.progress = Math.min(1, state.focusedItem.progress + dt * 2.1);
@@ -6252,25 +6366,53 @@
                         }
                     }
 
-                    // 更新着色器时间、展开与烟花背景淡化状态
+                    // 更新着色器时间、展开与背景柔和压暗状态
                     bgStars.mat.uniforms.uTime.value = elapsed;
                     foliageSystem.mat.uniforms.uTime.value = elapsed;
                     foliageSystem.mat.uniforms.uExplode.value = state.explode;
-                    foliageSystem.mat.uniforms.uDim.value = state.fireworkDim;
-                    foliageSystem.mat.depthWrite = state.fireworkDim < 0.06;
+                    foliageSystem.mat.uniforms.uDim.value = sceneDim;
+                    foliageSystem.mat.depthWrite = sceneDim < 0.06;
                     foliageSystem.mat.uniforms.uHandPos.value.copy(state.handPos);
                     goldenRibbon.mat.uniforms.uTime.value = elapsed;
                     goldenRibbon.mat.uniforms.uExplode.value = state.explode;
-                    goldenRibbon.mat.uniforms.uDim.value = state.fireworkDim;
+                    goldenRibbon.mat.uniforms.uDim.value = sceneDim;
                     goldenRibbon.mat.uniforms.uHandPos.value.copy(state.handPos);
 
-                    // 同步调节挂饰、礼盒、照片与树顶星材质透明度
-                    const meshOpacityMul = 1.0 - state.fireworkDim * 0.82;
+                    // 同步调节挂饰、礼盒、照片与树顶星材质透明度（当前聚焦展示的卡片/礼盒保持 100% 明亮）
+                    const meshOpacityMul = 1.0 - sceneDim * 0.82;
                     for (let i = 0; i < treeFadeMaterials.length; i++) {
                         const fm = treeFadeMaterials[i];
                         fm.opacity = fm.userData._baseOpacity * meshOpacityMul;
                     }
-                    topStar.starLight.intensity = 1.25 * (1.0 - state.fireworkDim * 0.78);
+                    if (state.focusedItem && state.fireworkDim < 0.08) {
+                        if (state.focusedItem.type === 'photo') {
+                            const fpObj = photoObjects[state.focusedItem.index];
+                            if (fpObj && fpObj.mat) {
+                                fpObj.mat.opacity = fpObj.mat.userData._baseOpacity ?? 1;
+                            }
+                        } else if (state.focusedItem.type === 'gift') {
+                            const fgObj = giftObjects[state.focusedItem.index];
+                            if (fgObj && fgObj.mesh) {
+                                fgObj.mesh.traverse((node) => {
+                                    if (node.isMesh && node.material) {
+                                        const mats = Array.isArray(node.material) ? node.material : [node.material];
+                                        mats.forEach((m) => {
+                                            if (m.userData && typeof m.userData._baseOpacity === 'number') {
+                                                m.opacity = m.userData._baseOpacity;
+                                            }
+                                        });
+                                    }
+                                });
+                            }
+                        }
+                    }
+
+                    // 视频进入星河/树顶循环后，聚回圣诞树时直接替换树顶星星的位置
+                    const videoReplacingStar = (state.activeVideoGift && state.activeVideoGift.phase === 'orbit')
+                        ? (1.0 - THREE.MathUtils.smoothstep(state.explode, 0.06, 0.52))
+                        : 0;
+
+                    topStar.starLight.intensity = 1.25 * (1.0 - sceneDim * 0.78) * (1.0 - videoReplacingStar * 0.65);
 
                     // 更新树顶圆润卡通五角星
                     topStar.pulse = Math.max(0, topStar.pulse - dt * 1.4);
@@ -6281,9 +6423,10 @@
                     );
                     topStar.starMesh.rotation.y = elapsed * 0.85;
                     topStar.orbitGroup.rotation.y = -elapsed * 1.35;
-                    const starScale = 1.0 + topStar.pulse * 0.48;
-                    topStar.group.scale.setScalar(starScale);
-                    topStar.glowSprite.scale.setScalar(2.6 + topStar.pulse * 1.8);
+                    const starScale = (1.0 + topStar.pulse * 0.48) * (1.0 - videoReplacingStar);
+                    topStar.group.visible = videoReplacingStar < 0.96;
+                    topStar.group.scale.setScalar(Math.max(0.0001, starScale));
+                    topStar.glowSprite.scale.setScalar((2.6 + topStar.pulse * 1.8) * (1.0 - videoReplacingStar));
 
                     // 旋转控制：展示照片/礼盒时停转；手动时银河跟随手部转动，手停止时银河缓慢转动
                     if (!isDragging) {
@@ -6478,32 +6621,58 @@
                         }
                     }
 
-                    // 更新已打开的礼盒视频 3D 浮空画框：星河时在正中央播放，聚回圣诞树时缩小停在树顶星旁继续播放
+                    // 更新已打开的礼盒视频 3D 浮空画框：
+                    // 阶段1 (foreground): 先弹出在屏幕正前方完整播放一遍（不可跳过）
+                    // 阶段2 (orbit): 播完后飞入星河正中央循环播放；聚回圣诞树时直接替换树顶星星的位置
                     if (state.activeVideoGift && videoFrameRig.group.visible) {
-                        state.activeVideoGift.launchProgress = Math.min(1, state.activeVideoGift.launchProgress + dt * 1.15);
-                        const lp = state.activeVideoGift.launchProgress;
-                        const launchEase = 1 - Math.pow(1 - lp, 3);
+                        if (state.activeVideoGift.phase === 'foreground') {
+                            state.activeVideoGift.launchProgress = Math.min(1, state.activeVideoGift.launchProgress + dt * 1.45);
+                            const lp = state.activeVideoGift.launchProgress;
+                            const launchEase = 1 - Math.pow(1 - lp, 3);
 
-                        topStar.group.getWorldPosition(videoFrameRig.treeTarget);
-                        videoFrameRig.treeTarget.x += 2.35;
-                        videoFrameRig.treeTarget.y += 0.15;
-                        videoFrameRig.treeTarget.z += 1.35;
+                            videoFrameRig.curTarget.copy(videoFrameRig.foregroundTarget);
+                            videoFrameRig.curTarget.y += Math.sin(elapsed * 1.35) * 0.03;
 
-                        videoFrameRig.curTarget.lerpVectors(videoFrameRig.treeTarget, videoFrameRig.galaxyTarget, state.explode);
-                        videoFrameRig.curTarget.y += Math.sin(elapsed * 1.55) * (0.04 + state.explode * 0.06);
+                            if (lp < 1) {
+                                videoFrameRig.group.position.lerpVectors(videoFrameRig.startPos, videoFrameRig.curTarget, launchEase);
+                            } else {
+                                videoFrameRig.group.position.lerp(videoFrameRig.curTarget, dampFactor(0.16, dt));
+                            }
 
-                        if (lp < 1) {
-                            videoFrameRig.group.position.lerpVectors(videoFrameRig.startPos, videoFrameRig.curTarget, launchEase);
+                            // 手机竖屏自适应，确保前景视频完整展示不裁边
+                            const distToCam = Math.max(4, camera.position.z - videoFrameRig.foregroundTarget.z);
+                            const visH = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5)) * distToCam;
+                            const visW = visH * (window.innerWidth / Math.max(1, window.innerHeight));
+                            const maxFgScale = Math.min(1.18, (visW * 0.86) / Math.max(1, videoFrameRig.getBaseWidth()));
+                            const targetFgScale = 0.14 + (maxFgScale - 0.14) * launchEase;
+                            _tmpScaleVec.set(targetFgScale, targetFgScale, targetFgScale);
+                            videoFrameRig.group.scale.lerp(_tmpScaleVec, dampFactor(0.18, dt));
+                            videoFrameRig.group.quaternion.copy(camera.quaternion);
                         } else {
-                            videoFrameRig.group.position.lerp(videoFrameRig.curTarget, dampFactor(0.12, dt));
-                        }
+                            state.activeVideoGift.flyBackProgress = Math.min(1, (state.activeVideoGift.flyBackProgress || 0) + dt * 1.05);
+                            const fp = state.activeVideoGift.flyBackProgress;
+                            const flyEase = 1 - Math.pow(1 - fp, 3);
 
-                        const modeScale = 0.36 + state.explode * 0.64;
-                        const dimScale = 1.0 - state.fireworkDim * 0.18;
-                        const targetVidScale = (0.12 + (modeScale - 0.12) * launchEase) * dimScale;
-                        _tmpScaleVec.set(targetVidScale, targetVidScale, targetVidScale);
-                        videoFrameRig.group.scale.lerp(_tmpScaleVec, dampFactor(0.16, dt));
-                        videoFrameRig.group.quaternion.copy(camera.quaternion);
+                            // 聚回树状态时：直接落在树顶星星的原位置，替换星星
+                            topStar.group.getWorldPosition(videoFrameRig.treeTarget);
+                            videoFrameRig.treeTarget.y += 0.12;
+
+                            videoFrameRig.curTarget.lerpVectors(videoFrameRig.treeTarget, videoFrameRig.galaxyTarget, state.explode);
+                            videoFrameRig.curTarget.y += Math.sin(elapsed * 1.55) * (0.04 + state.explode * 0.05);
+
+                            if (fp < 1) {
+                                videoFrameRig.group.position.lerpVectors(videoFrameRig.flyFromPos, videoFrameRig.curTarget, flyEase);
+                            } else {
+                                videoFrameRig.group.position.lerp(videoFrameRig.curTarget, dampFactor(0.12, dt));
+                            }
+
+                            const modeScale = 0.42 + state.explode * 0.58;
+                            const dimScale = 1.0 - Math.max(state.fireworkDim, state.focusDim * 0.55) * 0.25;
+                            const targetVidScale = modeScale * dimScale;
+                            _tmpScaleVec.set(targetVidScale, targetVidScale, targetVidScale);
+                            videoFrameRig.group.scale.lerp(_tmpScaleVec, dampFactor(0.14, dt));
+                            videoFrameRig.group.quaternion.copy(camera.quaternion);
+                        }
                     }
 
                     // 更新夜空流星与七彩祥云许愿烟花特效
