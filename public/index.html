@@ -1810,6 +1810,7 @@
             targetHandPos: null,
             handPos: null,
             modalOpen: false,
+            creatorOpen: false,
             focusedItem: null,      // { type: 'photo'|'gift', index, progress }
             orbitBounce: new Float32Array(12),
             orbitStep: 0,
@@ -5087,7 +5088,7 @@
                         previewBtn.className = 'gift-preview-btn';
                         previewBtn.textContent = '👀 预览拆盒';
                         previewBtn.addEventListener('click', () => {
-                            creatorModal.classList.remove('open');
+                            setCreatorModalOpen(false);
                             if (state.targetExplode < 0.5) toggleGalaxyMode(1);
                             focusItem('gift', idx);
                         });
@@ -5293,15 +5294,20 @@
                 }
                 renderMemoryEditor();
 
+                function setCreatorModalOpen(open) {
+                    state.creatorOpen = Boolean(open);
+                    creatorModal.classList.toggle('open', state.creatorOpen);
+                }
+
                 document.getElementById('btn-customize').addEventListener('click', () => {
                     syncMiniCurtainPreview();
-                    creatorModal.classList.add('open');
+                    setCreatorModalOpen(true);
                 });
                 document.getElementById('creator-close').addEventListener('click', () => {
-                    creatorModal.classList.remove('open');
+                    setCreatorModalOpen(false);
                 });
                 creatorModal.addEventListener('click', (e) => {
-                    if (e.target.id === 'creator-modal') creatorModal.classList.remove('open');
+                    if (e.target.id === 'creator-modal') setCreatorModalOpen(false);
                 });
 
                 document.getElementById('edit-title').addEventListener('input', (e) => {
@@ -5576,8 +5582,8 @@
 
                 window.addEventListener('keydown', (e) => {
                     if (e.key === 'Escape') {
-                        if (creatorModal.classList.contains('open')) {
-                            creatorModal.classList.remove('open');
+                        if (state.creatorOpen) {
+                            setCreatorModalOpen(false);
                         } else if (state.focusedItem || document.getElementById('handwriting-overlay').classList.contains('active')) {
                             releaseFocusedItem();
                         } else if (state.modalOpen) {
@@ -6245,7 +6251,7 @@
                         const pumpFrame = async (ts) => {
                             if (!handLoopActive) return;
                             const minInterval = gestureMode === 'mediapipe' ? 65 : 90;
-                            if (!isSendingHandFrame && video.readyState >= 2 && (ts - lastHandSendTime >= minInterval)) {
+                            if (!state.creatorOpen && !document.hidden && !isSendingHandFrame && video.readyState >= 2 && (ts - lastHandSendTime >= minInterval)) {
                                 isSendingHandFrame = true;
                                 lastHandSendTime = ts;
                                 try {
@@ -6337,6 +6343,10 @@
 
                 function animate() {
                     requestAnimationFrame(animate);
+                    if (state.creatorOpen || document.hidden) {
+                        clock.getDelta();
+                        return;
+                    }
                     const dt = Math.min(clock.getDelta(), 0.05);
                     const elapsed = clock.getElapsedTime();
 
