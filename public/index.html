@@ -4995,7 +4995,7 @@
                     reader.onload = () => {
                         const img = new Image();
                         img.onload = () => {
-                            const maxSide = 800;
+                            const maxSide = 1200;
                             let w = img.width;
                             let h = img.height;
                             if (w > maxSide || h > maxSide) {
@@ -5008,7 +5008,7 @@
                             c.height = h;
                             const ctx = c.getContext('2d');
                             ctx.drawImage(img, 0, 0, w, h);
-                            const compressed = c.toDataURL('image/jpeg', 0.82);
+                            const compressed = c.toDataURL('image/jpeg', 0.86);
                             onLoaded(compressed);
                         };
                         img.onerror = () => onLoaded(reader.result);
@@ -5363,6 +5363,10 @@
                                 giftObjects[idx].message = GIFT_CONFIGS[idx].message;
                             }
                             setGiftContent(idx, normalizedType, GIFT_CONFIGS[idx].photoImg);
+                            if (normalizedType === 'video' && g.videoUrl) {
+                                giftVideoEl.src = g.videoUrl;
+                                giftVideoEl.load();
+                            }
                         });
                         renderGiftEditor();
                     }

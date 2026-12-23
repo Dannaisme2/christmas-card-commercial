@@ -202,7 +202,7 @@ const EXT_TO_CONTENT_TYPE = {
     webm: 'video/webm',
     mov: 'video/quicktime'
 };
-const MAX_IMAGE_BYTES = 550 * 1024;        // 单张压缩图上限 550KB
+const MAX_IMAGE_BYTES = 1024 * 1024;       // 单张压缩图上限 1MB
 const MAX_VIDEO_BYTES = 20 * 1024 * 1024;  // 单个礼盒视频上限 20MB
 
 function saveDataUrlImage(dataUrl, cardId, filenameBase) {
@@ -216,7 +216,7 @@ function saveDataUrlImage(dataUrl, cardId, filenameBase) {
     const ext = IMAGE_MIME_TO_EXT[match[1]];
     const buf = Buffer.from(match[2], 'base64');
     if (buf.length === 0 || buf.length > MAX_IMAGE_BYTES) {
-        throw new Error('单张图片体积超出限制（最大 550KB），请重新选择图片');
+        throw new Error('单张图片体积超出限制（最大 1MB），请重新选择图片');
     }
     const cardUploadDir = path.join(UPLOADS_DIR, cardId);
     fs.mkdirSync(cardUploadDir, { recursive: true });
@@ -259,7 +259,7 @@ function decodeHeaderPasscode(raw) {
    ========================================================================= */
 const app = express();
 app.set('trust proxy', 1);
-app.use(express.json({ limit: '14mb' }));
+app.use(express.json({ limit: '18mb' }));
 
 // 自托管 MediaPipe 静态目录（可选）
 const mediapipeDir = path.join(PUBLIC_DIR, 'mediapipe');
