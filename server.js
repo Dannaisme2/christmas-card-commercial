@@ -557,10 +557,18 @@ app.get('/api/cards/:id/media/:filename', (req, res) => {
         res.status(206);
         res.setHeader('Content-Range', `bytes ${start}-${end}/${total}`);
         res.setHeader('Content-Length', String(end - start + 1));
-        fs.createReadStream(filePath, { start, end }).pipe(res);
+        if (req.method === 'HEAD') return res.end();
+        const stream = fs.createReadStream(filePath, { start, end });
+        stream.on('error', () => { if (!res.headersSent) res.status(500).end(); else res.end(); });
+        res.on('close', () => stream.destroy());
+        stream.pipe(res);
     } else {
         res.setHeader('Content-Length', String(total));
-        fs.createReadStream(filePath).pipe(res);
+        if (req.method === 'HEAD') return res.end();
+        const stream = fs.createReadStream(filePath);
+        stream.on('error', () => { if (!res.headersSent) res.status(500).end(); else res.end(); });
+        res.on('close', () => stream.destroy());
+        stream.pipe(res);
     }
 });
 

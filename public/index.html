@@ -549,49 +549,89 @@
             opacity: 1;
         }
 
-        /* ================= 前景原生硬件加速视频首播画框（方案 A） ================= */
+        /* ================= 前景原生硬件加速视频首播画框（方案 A，不挪动 DOM 节点兼容 iOS/微信） ================= */
         #video-fg-overlay {
             position: fixed;
-            inset: 0;
+            left: -9999px;
+            top: -9999px;
+            width: 2px;
+            height: 2px;
+            overflow: hidden;
             z-index: 31;
             display: flex;
             align-items: center;
             justify-content: center;
             padding: 20px 18px 180px;
             pointer-events: none;
-            opacity: 0;
-            transition: opacity 0.42s ease;
+            opacity: 0.001;
         }
         #video-fg-overlay.active {
+            inset: 0;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: visible;
             opacity: 1;
             pointer-events: auto;
+            transition: opacity 0.36s ease;
         }
         .video-fg-frame {
             position: relative;
-            max-width: min(82vw, 720px);
+            min-width: 240px;
+            min-height: 160px;
+            max-width: min(86vw, 720px);
             max-height: 58vh;
             border-radius: 16px;
             overflow: hidden;
             border: 2px solid rgba(235, 206, 146, 0.82);
             background: #080f1d;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             box-shadow:
                 0 22px 68px rgba(0, 0, 0, 0.78),
                 0 0 42px rgba(235, 202, 138, 0.34),
                 inset 0 0 12px rgba(255, 240, 205, 0.16);
-            transform: scale(0.84) translateY(16px);
-            transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
             cursor: pointer;
-        }
-        #video-fg-overlay.active .video-fg-frame {
-            transform: scale(1) translateY(0);
         }
         .video-fg-frame video {
             display: block;
-            max-width: min(82vw, 720px);
+            max-width: min(86vw, 720px);
             max-height: 58vh;
             width: auto;
             height: auto;
             object-fit: contain;
+        }
+        #video-fg-status {
+            position: absolute;
+            inset: 0;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            padding: 18px;
+            text-align: center;
+            background: rgba(8, 15, 29, 0.72);
+            color: #f6e4be;
+            font-size: 13px;
+            letter-spacing: 0.06em;
+            z-index: 2;
+        }
+        #video-fg-status.show {
+            display: flex;
+        }
+        .video-fg-action-btn {
+            padding: 9px 20px;
+            border-radius: 999px;
+            border: none;
+            background: linear-gradient(135deg, #f3dca8, #c79a50);
+            color: #1c1408;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 6px 20px rgba(210, 165, 86, 0.38);
         }
 
         /* ================= 星夜手写体浮现层 ================= */
@@ -1516,7 +1556,9 @@
 
     <!-- 前景原生硬件加速视频首播画框（播完自动飞入 3D 星河中央） -->
     <div id="video-fg-overlay">
-        <div class="video-fg-frame" id="video-fg-frame" title="轻点切换静音"></div>
+        <div class="video-fg-frame" id="video-fg-frame" title="轻点切换静音">
+            <div id="video-fg-status"></div>
+        </div>
     </div>
 
     <!-- 星夜手写体浮现层（照片/礼物上前时显示） -->
@@ -3808,30 +3850,70 @@
                     };
                 })();
 
-                const videoFgOverlay = document.getElementById('video-fg-overlay');
-                const videoFgFrame = document.getElementById('video-fg-frame');
-                const HIDDEN_VIDEO_CSS = 'position:fixed;width:2px;height:2px;opacity:0.001;pointer-events:none;left:-9999px;top:-9999px;';
+                function setVideoStatus(html, visible) {
+                    if (!videoFgStatus) return;
+                    videoFgStatus.innerHTML = html || '';
+                    videoFgStatus.classList.toggle('show', Boolean(visible));
+                }
 
                 function mountVideoForeground() {
-                    giftVideoEl.style.cssText = '';
-                    if (giftVideoEl.parentNode !== videoFgFrame) {
-                        videoFgFrame.appendChild(giftVideoEl);
-                    }
                     videoFgOverlay.classList.add('active');
                 }
 
                 function unmountVideoToTexture() {
                     videoFgOverlay.classList.remove('active');
-                    giftVideoEl.style.cssText = HIDDEN_VIDEO_CSS;
-                    if (giftVideoEl.parentNode !== document.body) {
-                        document.body.appendChild(giftVideoEl);
-                    }
+                    setVideoStatus('', false);
                 }
 
+                function abortForegroundVideoToGalaxy() {
+                    unmountVideoToTexture();
+                    if (state.activeVideoGift) {
+                        state.activeVideoGift = null;
+                    }
+                    videoFrameRig.group.visible = false;
+                    MusicEngine.setDucking(false);
+                    HandwritingController.stop();
+                }
+
+                giftVideoEl.addEventListener('playing', () => {
+                    if (state.activeVideoGift && state.activeVideoGift.phase === 'foreground') {
+                        setVideoStatus('', false);
+                    }
+                });
+                giftVideoEl.addEventListener('waiting', () => {
+                    if (state.activeVideoGift && state.activeVideoGift.phase === 'foreground') {
+                        setVideoStatus('<div>⏳ 正在缓冲惊喜视频，请稍候…</div>', true);
+                    }
+                });
+                giftVideoEl.addEventListener('error', () => {
+                    if (state.activeVideoGift && state.activeVideoGift.phase === 'foreground') {
+                        setVideoStatus(
+                            '<div>⚠️ 当前设备暂无法播放该视频</div><button type="button" class="video-fg-action-btn" id="btn-video-fallback-close">返回星河</button>',
+                            true
+                        );
+                        const closeBtn = document.getElementById('btn-video-fallback-close');
+                        if (closeBtn) closeBtn.addEventListener('click', (ev) => {
+                            ev.stopPropagation();
+                            abortForegroundVideoToGalaxy();
+                        });
+                    }
+                });
+
                 videoFgFrame.addEventListener('click', (e) => {
+                    if (e.target.closest('#btn-video-fallback-close')) return;
                     e.stopPropagation();
+                    if (giftVideoEl.paused) {
+                        giftVideoEl.muted = false;
+                        giftVideoEl.play().then(() => {
+                            setVideoStatus('', false);
+                            MusicEngine.setDucking(true);
+                        }).catch(() => {
+                            giftVideoEl.muted = true;
+                            giftVideoEl.play().catch(() => {});
+                        });
+                        return;
+                    }
                     giftVideoEl.muted = !giftVideoEl.muted;
-                    if (giftVideoEl.paused) giftVideoEl.play().catch(() => {});
                     MusicEngine.setDucking(!giftVideoEl.muted);
                     showToast(giftVideoEl.muted ? '🔇 视频已静音（背景音乐恢复）' : '🔊 视频声音已开启');
                 });
@@ -3861,7 +3943,6 @@
                         showToast('🎬 还没有为这个礼盒上传视频哦，点击右上角「制作专属贺卡」添加');
                         return;
                     }
-                    // 已在前景首播中或已进入星河中央循环播，不重复打断
                     if (state.activeVideoGift && state.activeVideoGift.giftIndex === giftIdx) {
                         if (state.activeVideoGift.phase === 'orbit' && gift.message) {
                             HandwritingController.start(gift.message, state.signature, true);
@@ -3883,7 +3964,7 @@
                     const startWorld = new THREE.Vector3();
                     gift.mesh.getWorldPosition(startWorld);
                     videoFrameRig.startPos.copy(startWorld);
-                    videoFrameRig.group.visible = false; // 首播阶段使用原生硬件加速画框，播完后切 3D 飞入星河
+                    videoFrameRig.group.visible = false;
 
                     state.activeVideoGift = {
                         giftIndex: giftIdx,
@@ -3892,18 +3973,24 @@
                         flyBackProgress: 0
                     };
                     mountVideoForeground();
+                    if (giftVideoEl.readyState < 2) {
+                        setVideoStatus('<div>⏳ 正在加载惊喜视频，请稍候…</div>', true);
+                    } else {
+                        setVideoStatus('', false);
+                    }
 
-                    // 前景首播：有声硬件加速播放，背景音乐变小；播完前不可跳过
+                    // 前景首播：有声硬件加速播放；如被手机浏览器拦截则显示「▶ 点击播放」按钮
                     giftVideoEl.muted = false;
                     const playPromise = giftVideoEl.play();
                     if (playPromise && typeof playPromise.then === 'function') {
                         playPromise.then(() => {
+                            setVideoStatus('', false);
                             MusicEngine.setDucking(true);
                         }).catch(() => {
-                            giftVideoEl.muted = true;
-                            giftVideoEl.play().catch(() => {});
-                            MusicEngine.setDucking(true);
-                            showToast('🎬 轻点视频画面开启声音 · 播完后将自动飞入星河中央', 3600);
+                            setVideoStatus(
+                                '<button type="button" class="video-fg-action-btn">▶ 点击播放惊喜视频</button>',
+                                true
+                            );
                         });
                     } else {
                         MusicEngine.setDucking(true);
