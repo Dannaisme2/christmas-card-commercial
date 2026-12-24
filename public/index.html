@@ -549,6 +549,51 @@
             opacity: 1;
         }
 
+        /* ================= 前景原生硬件加速视频首播画框（方案 A） ================= */
+        #video-fg-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 31;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px 18px 180px;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.42s ease;
+        }
+        #video-fg-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .video-fg-frame {
+            position: relative;
+            max-width: min(82vw, 720px);
+            max-height: 58vh;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 2px solid rgba(235, 206, 146, 0.82);
+            background: #080f1d;
+            box-shadow:
+                0 22px 68px rgba(0, 0, 0, 0.78),
+                0 0 42px rgba(235, 202, 138, 0.34),
+                inset 0 0 12px rgba(255, 240, 205, 0.16);
+            transform: scale(0.84) translateY(16px);
+            transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+            cursor: pointer;
+        }
+        #video-fg-overlay.active .video-fg-frame {
+            transform: scale(1) translateY(0);
+        }
+        .video-fg-frame video {
+            display: block;
+            max-width: min(82vw, 720px);
+            max-height: 58vh;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+        }
+
         /* ================= 星夜手写体浮现层 ================= */
         #handwriting-overlay {
             position: fixed;
@@ -1468,6 +1513,11 @@
 
     <!-- 照片/礼盒/视频上前展示时的底部柔和暗幕 -->
     <div id="focus-backdrop-scrim"></div>
+
+    <!-- 前景原生硬件加速视频首播画框（播完自动飞入 3D 星河中央） -->
+    <div id="video-fg-overlay">
+        <div class="video-fg-frame" id="video-fg-frame" title="轻点切换静音"></div>
+    </div>
 
     <!-- 星夜手写体浮现层（照片/礼物上前时显示） -->
     <div id="handwriting-overlay">
@@ -3680,7 +3730,8 @@
                     const videoTex = new THREE.VideoTexture(giftVideoEl);
                     videoTex.minFilter = THREE.LinearFilter;
                     videoTex.magFilter = THREE.LinearFilter;
-                    videoTex.format = THREE.RGBFormat;
+                    videoTex.format = THREE.RGBAFormat;
+                    videoTex.generateMipmaps = false;
 
                     const screenMat = new THREE.MeshBasicMaterial({
                         map: videoTex,
@@ -3757,12 +3808,44 @@
                     };
                 })();
 
-                // 首播结束：自动飞入星河正中央并保持有声循环播放，背景音乐继续保持小声
+                const videoFgOverlay = document.getElementById('video-fg-overlay');
+                const videoFgFrame = document.getElementById('video-fg-frame');
+                const HIDDEN_VIDEO_CSS = 'position:fixed;width:2px;height:2px;opacity:0.001;pointer-events:none;left:-9999px;top:-9999px;';
+
+                function mountVideoForeground() {
+                    giftVideoEl.style.cssText = '';
+                    if (giftVideoEl.parentNode !== videoFgFrame) {
+                        videoFgFrame.appendChild(giftVideoEl);
+                    }
+                    videoFgOverlay.classList.add('active');
+                }
+
+                function unmountVideoToTexture() {
+                    videoFgOverlay.classList.remove('active');
+                    giftVideoEl.style.cssText = HIDDEN_VIDEO_CSS;
+                    if (giftVideoEl.parentNode !== document.body) {
+                        document.body.appendChild(giftVideoEl);
+                    }
+                }
+
+                videoFgFrame.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    giftVideoEl.muted = !giftVideoEl.muted;
+                    if (giftVideoEl.paused) giftVideoEl.play().catch(() => {});
+                    MusicEngine.setDucking(!giftVideoEl.muted);
+                    showToast(giftVideoEl.muted ? '🔇 视频已静音（背景音乐恢复）' : '🔊 视频声音已开启');
+                });
+
+                // 首播结束：原生前景画框收起，无缝切换至 3D 画框飞入星河正中央并保持有声循环播放
                 giftVideoEl.addEventListener('ended', () => {
                     if (!state.activeVideoGift || state.activeVideoGift.phase !== 'foreground') return;
+                    unmountVideoToTexture();
                     state.activeVideoGift.phase = 'orbit';
                     state.activeVideoGift.flyBackProgress = 0;
-                    videoFrameRig.flyFromPos.copy(videoFrameRig.group.position);
+                    videoFrameRig.flyFromPos.copy(videoFrameRig.foregroundTarget);
+                    videoFrameRig.group.position.copy(videoFrameRig.foregroundTarget);
+                    videoFrameRig.group.scale.setScalar(1.05);
+                    videoFrameRig.group.visible = true;
                     giftVideoEl.loop = true;
                     giftVideoEl.currentTime = 0;
                     giftVideoEl.play().catch(() => {});
@@ -3787,7 +3870,9 @@
                     }
 
                     gift.videoOpened = true;
+                    gift.unwrapProgress = 1;
                     giftVideoEl.loop = false;
+                    giftVideoEl.preload = 'auto';
                     if (giftVideoEl.dataset.rawSrc !== cfg.videoUrl) {
                         giftVideoEl.dataset.rawSrc = cfg.videoUrl;
                         giftVideoEl.src = cfg.videoUrl;
@@ -3798,18 +3883,17 @@
                     const startWorld = new THREE.Vector3();
                     gift.mesh.getWorldPosition(startWorld);
                     videoFrameRig.startPos.copy(startWorld);
-                    videoFrameRig.group.position.copy(startWorld);
-                    videoFrameRig.group.scale.setScalar(0.12);
-                    videoFrameRig.group.visible = true;
+                    videoFrameRig.group.visible = false; // 首播阶段使用原生硬件加速画框，播完后切 3D 飞入星河
+
                     state.activeVideoGift = {
                         giftIndex: giftIdx,
                         phase: 'foreground',
-                        launchProgress: 0,
+                        launchProgress: 1,
                         flyBackProgress: 0
                     };
-                    wishEffects.triggerBurst(startWorld, false);
+                    mountVideoForeground();
 
-                    // 前景首播：有声播放，背景音乐变小；播完前不可跳过
+                    // 前景首播：有声硬件加速播放，背景音乐变小；播完前不可跳过
                     giftVideoEl.muted = false;
                     const playPromise = giftVideoEl.play();
                     if (playPromise && typeof playPromise.then === 'function') {
@@ -5409,6 +5493,7 @@
                     const startVideoPreload = () => {
                         if (pendingVideoUrl && giftVideoEl.dataset.rawSrc !== pendingVideoUrl) {
                             giftVideoEl.dataset.rawSrc = pendingVideoUrl;
+                            giftVideoEl.preload = 'auto';
                             giftVideoEl.src = pendingVideoUrl;
                             giftVideoEl.load();
                         }
@@ -6395,7 +6480,7 @@
 
                 function animate() {
                     requestAnimationFrame(animate);
-                    if (state.creatorOpen || document.hidden) {
+                    if (state.creatorOpen || document.hidden || isVideoForegroundPlaying()) {
                         clock.getDelta();
                         return;
                     }
